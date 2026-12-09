@@ -146,7 +146,7 @@ ui/            pantalla (antes todo estaba en app.js, ~870 lineas)
 | 6 | `ir` reiniciaba el Arduino por falta de RAM. Se bajó `NB` de 16 a 12 y quedan 654 B libres. | firmware + `simulador.js` | 0h |
 | 7 | Valores elegidos: **`vib 1.5`, `comp 0`**. El firmware arranca así. Hay un panel **Ajuste de los servos** en la pestaña Robot que los guarda y los manda al conectar. | firmware + web | 0h |
 | 8 | **Pausa en cada punto** (0–3 s): el robot frena en cada punto del trazo, espera y sigue en recta. | web | 0h |
-| 9 | `INICIAR_SIN_PYTHON.bat` + `servidor.ps1`: abren la web sin Python, con el PowerShell de Windows. | `estacion_web/` | — |
+| 9 | `INICIAR_SIN_PYTHON.bat` + `servidor.ps1`: abrían la web sin Python, con el PowerShell de Windows. **Se quitaron al ordenar el repositorio** (a pedido del usuario); la web se abre con `INICIAR.bat`. | `estacion_web/` | — |
 
 **Estado del firmware** (`firmware/EstacionBrazo/EstacionBrazo.ino`):
 - Usa 32098 / 32256 B de flash y 1394 B de RAM (654 libres).
@@ -659,7 +659,7 @@ Guía paso a paso para el usuario: `calibracion/LEEME_calibracion.md`.
 | `docs/MANUAL_USO_BRAZO.pdf` | Manual de uso: comandos por texto, consola física (joystick y botones) y mensajes del robot |
 | `docs/PIEZAS.md` | Cambios a los STL, impresión y montaje |
 | `docs/CALIBRACION.md`, `docs/img/` | Guía de calibración y posturas de calibración (0° y +90° de cada junta) |
-| `estacion_web/` | **Aplicación web actual** (abrir con `INICIAR.bat` o `INICIAR_SIN_PYTHON.bat`, en Chrome o Edge). `js/` es el código (ver 0j), `modelos/` las mallas del gemelo 3D y la pieza de ejemplo, `vendor/` three.js, `programa_demo.json` el programa de la demo |
+| `estacion_web/` | **Aplicación web actual** (abrir con `INICIAR.bat`, que necesita Python, en Chrome o Edge). `js/` es el código (ver 0j), `modelos/` las mallas del gemelo 3D y la pieza de ejemplo, `vendor/` three.js, `programa_demo.json` el programa de la demo |
 | `firmware/EstacionBrazo/` | **Sketch actual** del Uno: consola física y protocolo para la web |
 | `firmware/calibracion/BrazoSG90/` | Sketch de calibración (`tabla`, `us0`, `us90`) |
 | `firmware/anteriores/` | `PruebaSuave` y `ParticulaLibre`: sketches anteriores. ParticulaLibre funcionó en el robot y su movimiento es la base del firmware actual. **Tienen la calibración del 4-dic (ya no vale): no subirlos al robot así** |
