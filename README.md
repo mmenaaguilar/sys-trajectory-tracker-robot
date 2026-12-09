@@ -22,7 +22,7 @@ La cinemática inversa la calcula el Arduino; la web manda coordenadas X Y Z en 
 4. Para recalibrar los servos: [`firmware/calibracion/BrazoSG90/`](firmware/calibracion/) y [`docs/CALIBRACION.md`](docs/CALIBRACION.md).
 
 ### 3. Abrir la estación web
-- Doble clic en [`estacion_web/INICIAR.bat`](estacion_web/) (necesita Python) o en `INICIAR_SIN_PYTHON.bat` (usa el PowerShell de Windows). Se abre `http://localhost:8090`.
+- Doble clic en [`estacion_web/INICIAR.bat`](estacion_web/). Necesita **Python** instalado (de python.org, marcando «Add to PATH»): levanta `servidor.py` y abre `http://localhost:8090`. La ventana negra debe quedar abierta mientras se usa.
 - Usar **Chrome o Edge** (Firefox no tiene Web Serial). Abrir `index.html` con doble clic no funciona.
 - **Conectar robot**, elegir el modo en la barra superior (**Programa** o **Partícula libre**) y pulsar **▶**. **⏸** frena (después ▶ reanuda) y **■** es PARO (también la tecla `Esc`).
 - Funciona sin internet y sin robot (en simulación).
