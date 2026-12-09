@@ -1,0 +1,4 @@
+1000 serial ir 120 0 120
+5000 tray fuera.txt
+5001 serial tray 1
+20000 end

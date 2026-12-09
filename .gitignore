@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# firmware/pruebas_pc: lo que genera build.sh
+firmware/pruebas_pc/build/
+firmware/pruebas_pc/sim.exe
+
+# salidas que se regeneran
+evidencia/figuras/
+hardware/scripts/fc/
+hardware/scripts/dl/
+hardware/scripts/coll.json
+
+# FreeCAD: copias de seguridad automaticas
+*.FCStd1
+*.FCBak
+
+# sistema
+Thumbs.db
+.DS_Store
+desktop.ini

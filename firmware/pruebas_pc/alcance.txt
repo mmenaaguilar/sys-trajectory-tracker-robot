@@ -1,0 +1,14 @@
+0 analog 16 512
+0 analog 17 512
+1000 analog 17 1023
+14000 analog 17 512
+15000 pin 4 0
+15100 pin 4 1
+16000 analog 17 0
+26000 analog 17 512
+27000 pin 4 0
+27100 pin 4 1
+28000 analog 17 0
+40000 analog 17 512
+41000 serial pos
+41500 end
