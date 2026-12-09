@@ -22,7 +22,7 @@ La cinemática inversa la calcula el Arduino; la web manda coordenadas X Y Z en 
 4. Para recalibrar los servos: [`firmware/calibracion/BrazoSG90/`](firmware/calibracion/) y [`docs/CALIBRACION.md`](docs/CALIBRACION.md).
 
 ### 3. Abrir la estación web
-- Doble clic en [`estacion_web/INICIAR.bat`](estacion_web/). Necesita **Python** instalado (de python.org, marcando «Add to PATH»): levanta `servidor.py` y abre `http://localhost:8090`. La ventana negra debe quedar abierta mientras se usa.
+- Doble clic en [`web/INICIAR.bat`](web/). Necesita **Python** instalado (de python.org, marcando «Add to PATH»): levanta `servidor.py` y abre `http://localhost:8090`. La ventana negra debe quedar abierta mientras se usa.
 - Usar **Chrome o Edge** (Firefox no tiene Web Serial). Abrir `index.html` con doble clic no funciona.
 - **Conectar robot**, elegir el modo en la barra superior (**Programa** o **Partícula libre**) y pulsar **▶**. **⏸** frena (después ▶ reanuda) y **■** es PARO (también la tecla `Esc`).
 - Funciona sin internet y sin robot (en simulación).
@@ -33,7 +33,7 @@ Comandos por texto, consola física y mensajes del robot: [`docs/MANUAL_USO_BRAZ
 
 | Carpeta | Contenido |
 |---|---|
-| [`estacion_web/`](estacion_web/) | Aplicación web: `js/config.js` (configuración general), `js/nucleo/` (cinemática, simulador del firmware, dinámica, figuras, partícula libre), `js/robot/` (Web Serial y protocolo), `js/ui/` (pantalla), `modelos/` (mallas del gemelo 3D), `vendor/` (three.js) |
+| [`web/`](web/) | Aplicación web: `js/config.js` (configuración general), `js/nucleo/` (cinemática, simulador del firmware, dinámica, figuras, partícula libre), `js/robot/` (Web Serial y protocolo), `js/ui/` (pantalla), `modelos/` (mallas del gemelo 3D), `vendor/` (three.js) |
 | [`firmware/`](firmware/) | `EstacionBrazo/` (firmware actual), `calibracion/` (sketch de calibración), `anteriores/` (versiones previas, con calibración vieja), `pruebas_pc/` (firmware compilado para la PC con un Arduino simulado) |
 | [`hardware/`](hardware/) | `stl/` y `stl_v2/` (piezas), `cad/` (modelo FreeCAD), `referencia/` (SG90 y ensamble de verificación), `scripts/` (generación y verificación de las piezas en Python) |
 | [`evidencia/`](evidencia/) | Modelo dinámico en Python (de ahí salen los parámetros de la web), simulaciones y ensayos |
@@ -48,4 +48,4 @@ Comandos por texto, consola física y mensajes del robot: [`docs/MANUAL_USO_BRAZ
 ## Créditos
 
 - Diseño mecánico base: [grippybot](https://github.com/AryanMadhavVerma/grippybot) (diseño original de Roboteurs), con las piezas corregidas para el SG90 (no se usa `Finger.STL`).
-- [three.js](https://threejs.org/) r170 (licencia MIT), incluido en `estacion_web/vendor/`.
+- [three.js](https://threejs.org/) r170 (licencia MIT), incluido en `web/vendor/`.

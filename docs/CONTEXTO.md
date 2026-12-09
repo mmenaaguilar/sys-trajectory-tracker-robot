@@ -16,7 +16,8 @@
 > | `referencia/`, `scripts/` | `hardware/referencia/`, `hardware/scripts/` |
 > | `informe_dinamica/codigo/` | `evidencia/` |
 > | `informe_dinamica/` (informe docx/pdf y figuras) | **ya no se incluye** (ver 8b) |
-> | `js/kin.js`, `js/simulador.js`, `js/serie.js` | `estacion_web/js/nucleo/`, `estacion_web/js/robot/` |
+> | `js/kin.js`, `js/simulador.js`, `js/serie.js` | `web/js/nucleo/`, `web/js/robot/` |
+> | `estacion_web/` (la aplicación web) | `web/` (el comentario de `firmware/EstacionBrazo/EstacionBrazo.ino` que la nombra no se cambió, para no tocar el firmware) |
 >
 > **Por dónde empezar (estado al 8-dic-2026, noche):**
 > 0. Si vas a tocar la **estación web**, lee **0k** (partícula libre en vivo, en Crear) y **0j**: interfaz nueva (4 pestañas, botón ▶/⏸, reanudar) y la estructura del código (`config.js`, `nucleo/`, `robot/`, `ui/`). Las rutas `js/kin.js`, `js/simulador.js`, `js/serie.js` que aparecen en las secciones de abajo ahora están en `js/nucleo/` y `js/robot/`.
@@ -76,7 +77,7 @@
 
 ## 0j. Estación web: interfaz nueva y arquitectura del código (8-dic-2026, noche)
 
-Trabajo hecho con Claude solo sobre `estacion_web/`. **El firmware no se tocó** y la web le manda al Arduino exactamente los mismos comandos que antes.
+Trabajo hecho con Claude solo sobre `web/`. **El firmware no se tocó** y la web le manda al Arduino exactamente los mismos comandos que antes.
 
 ### 0j.1 Interfaz (decidida con el usuario)
 - **4 pestañas:** Programa, Crear, **Configuración** y Registro.
@@ -95,7 +96,7 @@ Trabajo hecho con Claude solo sobre `estacion_web/`. **El firmware no se tocó**
 - **Primera entrada:** la web arranca con el programa **vacío** (antes cargaba un corazón de ejemplo). Si hay un programa guardado en el navegador, se abre ese; el corazón sigue disponible en Crear › Figura, y la demo en «Abrir…» › `programa_demo.json`.
 - Detalle conocido, sin cambiar: al desconectar, el texto «Frenado en…» puede quedar visible en la barra hasta la próxima acción (ya pasaba así).
 
-### 0j.2 Estructura del código (`estacion_web/js/`)
+### 0j.2 Estructura del código (`web/js/`)
 ```
 config.js      CONFIGURACION GENERAL (un solo lugar): velocidad, pausa, vib/comp, L3, puerto serie,
                reanudar, nombres y colores de las juntas, claves de guardado
@@ -146,7 +147,7 @@ ui/            pantalla (antes todo estaba en app.js, ~870 lineas)
 | 6 | `ir` reiniciaba el Arduino por falta de RAM. Se bajó `NB` de 16 a 12 y quedan 654 B libres. | firmware + `simulador.js` | 0h |
 | 7 | Valores elegidos: **`vib 1.5`, `comp 0`**. El firmware arranca así. Hay un panel **Ajuste de los servos** en la pestaña Robot que los guarda y los manda al conectar. | firmware + web | 0h |
 | 8 | **Pausa en cada punto** (0–3 s): el robot frena en cada punto del trazo, espera y sigue en recta. | web | 0h |
-| 9 | `INICIAR_SIN_PYTHON.bat` + `servidor.ps1`: abrían la web sin Python, con el PowerShell de Windows. **Se quitaron al ordenar el repositorio** (a pedido del usuario); la web se abre con `INICIAR.bat`. | `estacion_web/` | — |
+| 9 | `INICIAR_SIN_PYTHON.bat` + `servidor.ps1`: abrían la web sin Python, con el PowerShell de Windows. **Se quitaron al ordenar el repositorio** (a pedido del usuario); la web se abre con `INICIAR.bat`. | `web/` | — |
 
 **Estado del firmware** (`firmware/EstacionBrazo/EstacionBrazo.ino`):
 - Usa 32098 / 32256 B de flash y 1394 B de RAM (654 libres).
@@ -356,7 +357,7 @@ Partes nuevas:
   - Protocolo serie para la web: `#OK`/`#ERR`, telemetría `@`, `tray` con pedido de puntos `#N k`.
   - `L3_PUNTA` configurable.
   - Se quitó el comando `corazon` para liberar flash: el sketch queda en 30.9 KB (95 %).
-- **`estacion_web/`:** se abre con `INICIAR.bat` en Chrome o Edge.
+- **`web/`:** se abre con `INICIAR.bat` en Chrome o Edge.
   - Gemelo 3D (three.js) armado con las mallas del FreeCAD en coordenadas de ensamble.
   - Simulador que reproduce el firmware cuadro a cuadro.
   - Validación de alcance y seguridad, gráficas de ángulos y torque (modelo del informe de dinámica).
@@ -640,7 +641,7 @@ Guía paso a paso para el usuario: `calibracion/LEEME_calibracion.md`.
 
 ## 8b. Informe de dinámica (laboratorio de Robótica)
 
-> **En el repositorio de GitHub ya no se incluye el informe** (docx/pdf ni sus figuras). Queda el código del modelo, que es la base de `estacion_web/js/nucleo/dinamica.js`, en **`evidencia/`**. Las figuras y `resultados.json` se regeneran con `python evidencia/tablas_informe.py` (las figuras quedan en `evidencia/figuras/`, que no se sube).
+> **En el repositorio de GitHub ya no se incluye el informe** (docx/pdf ni sus figuras). Queda el código del modelo, que es la base de `web/js/nucleo/dinamica.js`, en **`evidencia/`**. Las figuras y `resultados.json` se regeneran con `python evidencia/tablas_informe.py` (las figuras quedan en `evidencia/figuras/`, que no se sube).
 
 `informe_dinamica/Informe_Dinamica_Manipuladores_4GDL.docx` es el informe de la guía «Dinámica de manipuladores de 4 o más GDL», actualizado a este robot. `informe_dinamica/codigo/` contiene el modelo dinámico y los scripts que generan todas sus tablas y figuras (`tablas_informe.py` → `resultados.json` y `../figuras/`):
 - Modelo: `parametros_robot.py`, `dinamica_4gdl.py`, `trayectorias_4gdl.py` y `propiedades_masa_cad.py` (con `mallas/`).
@@ -659,14 +660,14 @@ Guía paso a paso para el usuario: `calibracion/LEEME_calibracion.md`.
 | `docs/MANUAL_USO_BRAZO.pdf` | Manual de uso: comandos por texto, consola física (joystick y botones) y mensajes del robot |
 | `docs/PIEZAS.md` | Cambios a los STL, impresión y montaje |
 | `docs/CALIBRACION.md`, `docs/img/` | Guía de calibración y posturas de calibración (0° y +90° de cada junta) |
-| `estacion_web/` | **Aplicación web actual** (abrir con `INICIAR.bat`, que necesita Python, en Chrome o Edge). `js/` es el código (ver 0j), `modelos/` las mallas del gemelo 3D y la pieza de ejemplo, `vendor/` three.js, `programa_demo.json` el programa de la demo |
+| `web/` | **Aplicación web actual** (abrir con `INICIAR.bat`, que necesita Python, en Chrome o Edge). `js/` es el código (ver 0j), `modelos/` las mallas del gemelo 3D y la pieza de ejemplo, `vendor/` three.js, `programa_demo.json` el programa de la demo |
 | `firmware/EstacionBrazo/` | **Sketch actual** del Uno: consola física y protocolo para la web |
 | `firmware/calibracion/BrazoSG90/` | Sketch de calibración (`tabla`, `us0`, `us90`) |
 | `firmware/anteriores/` | `PruebaSuave` y `ParticulaLibre`: sketches anteriores. ParticulaLibre funcionó en el robot y su movimiento es la base del firmware actual. **Tienen la calibración del 4-dic (ya no vale): no subirlos al robot así** |
 | `firmware/pruebas_pc/` | Banco de pruebas sin robot: firmware compilado para la PC con un Arduino simulado, y prueba de la web contra el firmware |
 | `hardware/stl/` | Las 5 piezas corregidas (ya impresas) |
 | `hardware/stl_v2/` | BaseArm, MidArm y GripperArm con el ajuste v2 del 3-dic: los genera `hardware/scripts/ajuste_v2.py` a partir de `hardware/stl/`. No está documentado si son las impresas |
-| `hardware/cad/Brazo_SG90.FCStd` | Modelo FreeCAD con ángulos editables. De aquí salen las mallas de `estacion_web/modelos/` |
+| `hardware/cad/Brazo_SG90.FCStd` | Modelo FreeCAD con ángulos editables. De aquí salen las mallas de `web/modelos/` |
 | `hardware/referencia/` | SG90 de referencia, ensamble de verificación e imágenes |
 | `hardware/scripts/` | Python: `lib.py`, `sg90.py`, `modify.py` (corrige los STL), `ajuste_v2.py` (genera `stl_v2`), `check*.py` (ensamble y choques), `kin.py` (cadena cinemática del modelo 3D), `coll.py` (barrido de choques), `kin_mirror.py` / `ik2.py` / `ik3.py` / `test_sketch.py` (réplica y pruebas de `kin.h`), `fcprep.py` + `fcbuild.py` (generan el FreeCAD) |
 | `evidencia/` | Código Python del modelo dinámico, simulaciones y ensayos (CSV, `resultados.json`, `mallas/`). Ver 8b |

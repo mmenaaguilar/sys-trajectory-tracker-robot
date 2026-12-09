@@ -1,7 +1,7 @@
 // Prueba de extremo a extremo: serie.js (la web) <-> EstacionBrazo.ino (simulado en la PC, reloj real).
 // Ejecuta la misma secuencia que el boton "Ejecutar en el robot" con corazon + borde de la pieza.
 import { plugin } from 'bun';
-const WEB = new URL('../../estacion_web', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');   // la web, relativa a esta carpeta
+const WEB = new URL('../../web', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');   // la web, relativa a esta carpeta
 plugin({
   name: 'importmap',
   setup(b) {
