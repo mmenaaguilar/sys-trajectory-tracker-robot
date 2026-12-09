@@ -1,0 +1,136 @@
+:root {
+  --fondo: #101317; --panel: #171b21; --panel2: #1e232b; --borde: #2b313a;
+  --txt: #e9edf2; --txt2: #9aa4b1; --acento: #3a8dde; --ok: #2fd27a; --mal: #ff5a5a; --amarillo: #ffc84a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--txt); font: 14px/1.4 system-ui, "Segoe UI", sans-serif; }
+button, input, select { font: inherit; color: var(--txt); }
+button { background: var(--panel2); border: 1px solid var(--borde); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+button:hover { border-color: #4a5462; }
+button:disabled { opacity: .45; cursor: default; }
+button.primario { background: var(--acento); border-color: var(--acento); color: #fff; }
+button.paro { background: #c8211e; border-color: #e33; color: #fff; font-weight: 800; letter-spacing: .08em; padding: 8px 20px; }
+input[type=number], input[type=text], select { background: #0e1115; border: 1px solid var(--borde); border-radius: 5px; padding: 4px 6px; }
+input[type=number] { width: 72px; }
+code { background: #0e1115; padding: 0 4px; border-radius: 3px; }
+
+header { position: relative; height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 16px; border-bottom: 1px solid var(--borde); background: var(--panel); }
+/* botones de ejecucion con icono */
+.ejecucion { display: flex; align-items: center; gap: 6px; padding-left: 16px; border-left: 1px solid var(--borde); min-width: 0; flex: 1; }
+header .marca, header .marca span, header .pill, header .acciones button { white-space: nowrap; }
+header .marca { min-width: 0; overflow: hidden; } header .marca span { overflow: hidden; text-overflow: ellipsis; }
+header .pill, header .acciones { flex: none; }
+button.icono { width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+button svg { width: 18px; height: 18px; display: block; flex: none; }
+button.icono:not(:disabled):hover { background: #262c35; }
+button.icono.primario:not(:disabled):hover { background: #4b9be6; }
+/* minimalista: botones sin fondo ni borde, solo el icono; el fondo aparece al pasar el mouse */
+.ejecucion button.icono { background: none; border-color: transparent; color: var(--txt2); border-radius: 8px; }
+.ejecucion button.icono:not(:disabled):hover { background: #ffffff12; color: var(--txt); }
+.ejecucion button.icono:focus { outline: none; }
+.ejecucion button.icono:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+/* boton unico ▶/⏸: el icono depende del estado */
+#btnEjecutar { position: relative; }
+#btnEjecutar, #btnEjecutar:not(:disabled):hover { color: var(--acento); }
+#btnEjecutar .ico-pausa { display: none; }
+#btnEjecutar.frenar, #btnEjecutar.frenar:hover { color: var(--amarillo); }
+#btnEjecutar.frenar .ico-play { display: none; }
+#btnEjecutar.frenar .ico-pausa { display: block; }
+/* hay un programa frenado: punto amarillo, ▶ ofrece reanudar */
+#btnEjecutar.reanudar::after { content: ''; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--amarillo); }
+/* PARO: cuadrado de stop en linea roja, mismo trazo que los demas; siempre activo */
+.ejecucion button.icono.paro, .ejecucion button.icono.paro:not(:disabled):hover { color: #f0524e; letter-spacing: 0; font-weight: 400; }
+.ejecucion button.icono.paro:not(:disabled):hover { background: #f0524e1f; }
+.sepv { width: 1px; height: 18px; background: var(--borde); margin: 0 6px; flex: none; }
+.lblprog { color: var(--txt2); font-size: 12.5px; margin-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.ejecucion button { flex: none; }
+button.conectar { display: inline-flex; align-items: center; gap: 7px; }
+.marca { display: flex; flex-direction: column; }
+.marca b { font-size: 16px; } .marca span { color: var(--txt2); font-size: 12px; }
+.acciones { margin-left: auto; display: flex; gap: 10px; }
+@media (max-width: 1000px) { header .marca span { display: none; } }
+.pill { padding: 3px 12px; border-radius: 99px; font-size: 13px; border: 1px solid var(--borde); }
+.pill.sim { color: var(--txt2); }
+.pill.con { color: var(--ok); border-color: #1f6b43; background: #0f2a1d; }
+
+main { display: flex; height: calc(100% - 56px); }
+#vista { position: relative; flex: 1; min-width: 0; }
+#tres { position: absolute; inset: 0; }
+.barra { position: absolute; left: 12px; right: 12px; display: flex; gap: 6px; align-items: center; pointer-events: none; }
+.barra > * { pointer-events: auto; }
+.barra.arriba { top: 10px; flex-wrap: wrap; }
+.barra.abajo { bottom: 12px; background: #171b21e6; border: 1px solid var(--borde); border-radius: 8px; padding: 6px 10px; }
+.barra label { background: #171b21cc; padding: 4px 8px; border-radius: 6px; }
+.barra .sep { width: 10px; }
+#tiempo { flex: 1; }
+.aviso { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); background: #2a1b1b; border: 1px solid #6b2a2a; color: #ffb3b3; padding: 6px 14px; border-radius: 8px; display: none; max-width: 70%; }
+.aviso.info { background: #172433; border-color: #2a4a6b; color: #cfe4ff; }
+
+aside { width: 430px; border-left: 1px solid var(--borde); background: var(--panel); display: flex; flex-direction: column; }
+nav { display: flex; border-bottom: 1px solid var(--borde); }
+nav button { flex: 1; border: 0; border-radius: 0; background: none; padding: 10px 4px; color: var(--txt2); border-bottom: 2px solid transparent; }
+nav button.activa { color: var(--txt); border-bottom-color: var(--acento); }
+.panel { display: none; padding: 12px 14px 30px; overflow-y: auto; flex: 1; }
+.panel.activa { display: block; }
+h3 { font-size: 13px; margin: 18px 0 8px; text-transform: uppercase; letter-spacing: .05em; color: #c9d2dd; }
+h3 small { text-transform: none; letter-spacing: 0; color: var(--txt2); font-weight: 400; margin-left: 6px; }
+.fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.fila .sep { flex: 1; }
+.xyz label { display: flex; gap: 4px; align-items: center; }
+.nota { color: var(--txt2); font-size: 12.5px; margin: 6px 0; }
+.chip { font-size: 12px; padding: 2px 8px; border-radius: 99px; }
+.chip.ok { background: #0f2a1d; color: var(--ok); } .chip.mal { background: #2a1414; color: var(--mal); }
+.resumen { background: var(--panel2); border: 1px solid var(--borde); border-radius: 8px; padding: 10px 12px; }
+.resumen .grande { font-size: 20px; font-weight: 700; }
+.resumen .ok { color: var(--ok); } .resumen .mal { color: var(--mal); }
+.resumen ul { margin: 6px 0 0; padding-left: 18px; }
+.resumen li { cursor: pointer; } .resumen li:hover { text-decoration: underline; }
+
+.trazo { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--borde); border-radius: 7px; margin: 5px 0; cursor: pointer; background: var(--panel2); }
+.trazo.sel { border-color: var(--amarillo); }
+.trazo .nombre { flex: 1; }
+.trazo .nombre small { color: var(--txt2); display: block; }
+.trazo button { padding: 2px 7px; }
+.estado-ok { color: var(--ok); } .estado-mal { color: var(--mal); }
+#detalleTrazo table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+#detalleTrazo td { padding: 1px 2px; }
+#detalleTrazo input { width: 64px; padding: 2px 4px; }
+#detalleTrazo tr.sel { background: #3a2f12; }
+#detalleTrazo tr.mal td:first-child { color: var(--mal); }
+.tablaScroll { max-height: 220px; overflow-y: auto; border: 1px solid var(--borde); border-radius: 6px; }
+
+.graf, .graf.grafica { height: 190px; }
+.grafica { position: relative; display: flex; flex-direction: column; }
+.grafica canvas { flex: 1; width: 100%; min-height: 0; border-radius: 6px; }
+.leyenda { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--txt2); margin-bottom: 4px; }
+.leyenda i, .tooltip i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.leyenda i.ref { height: 0; border-top: 2px dashed #8a8a8a; border-radius: 0; vertical-align: 3px; }
+.tooltip { position: absolute; display: none; pointer-events: none; background: #222831; border: 1px solid #3a424e; border-radius: 6px; padding: 6px 9px; font-size: 12px; min-width: 150px; }
+.tooltip div { display: flex; align-items: center; } .tooltip span { margin-left: auto; padding-left: 10px; }
+#tablaTau table { width: 100%; font-size: 12.5px; border-collapse: collapse; margin-top: 8px; }
+#tablaTau td, #tablaTau th { text-align: right; padding: 2px 6px; } #tablaTau td:first-child, #tablaTau th:first-child { text-align: left; }
+
+/* progreso de la ejecucion: linea fina al pie de la barra superior, solo mientras ejecuta */
+.progreso { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: #0e1115; overflow: hidden; visibility: hidden; }
+.progreso.visible { visibility: visible; }
+#barraProg { height: 100%; width: 0; background: var(--acento); transition: width .2s; }
+#log { height: calc(100% - 50px); min-height: 300px; overflow-y: auto; font: 12px/1.45 ui-monospace, Consolas, monospace; background: #0e1115; border: 1px solid var(--borde); border-radius: 6px; padding: 6px 8px; white-space: pre-wrap; }
+#log .tx { color: #7fb8ff; } #log .ev { color: #ffd58a; } #log .err { color: var(--mal); }
+#p-registro.activa { display: flex; flex-direction: column; }
+#cmd { flex: 1; }
+
+.modal { position: fixed; inset: 0; background: #000a; display: flex; align-items: center; justify-content: center; z-index: 10; }
+.modal[hidden] { display: none; }
+.modal .caja { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 14px; }
+.modal .caja.chica { width: 420px; max-width: 92vw; }
+.modal .caja.chica .nota { font-size: 13.5px; margin: 10px 0 14px; }
+#lienzo { background: #0e1115; border-radius: 6px; cursor: crosshair; touch-action: none; display: block; }
+
+/* selector de modo (barra superior): iconos, el activo resaltado */
+.modos { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--borde); border-radius: 9px; flex: none; }
+.ejecucion .modos button.icono { width: 32px; height: 30px; border-radius: 7px; }
+.ejecucion .modos button.icono.activo { background: #ffffff1a; color: var(--txt); }
+.ejecucion .modos button.icono:disabled { opacity: .45; }
+/* la pestaña Crear muestra lo del modo activo */
+body:not([data-modo="particula"]) #secParticula { display: none; }
+body[data-modo="particula"] #secCrearTrazos { display: none; }

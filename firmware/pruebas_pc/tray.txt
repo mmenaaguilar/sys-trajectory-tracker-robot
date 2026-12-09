@@ -1,0 +1,6 @@
+// sin joystick (pines al aire)
+1000 serial ir 130 35 130
+5000 tray circulo.txt
+5001 serial tray 1
+32000 serial info
+33000 end

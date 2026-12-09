@@ -1,0 +1,24 @@
+// joystick conectado y centrado
+0 analog 16 512
+0 analog 17 512
+1500 serial borrar
+2000 analog 17 1000
+8000 analog 17 512
+8500 pin 3 0
+8700 pin 3 1
+9000 analog 16 100
+12000 analog 16 512
+12500 pin 3 0
+12700 pin 3 1
+13000 pin 4 0
+13100 pin 4 1
+13500 analog 17 100
+16000 analog 17 512
+16500 pin 3 0
+16700 pin 3 1
+17000 pin 5 0
+17100 pin 5 1
+40000 pin 5 0
+40100 pin 5 1
+50000 serial prog
+50500 end

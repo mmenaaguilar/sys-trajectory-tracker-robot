@@ -1,0 +1,12 @@
+1000 serial ir 130 35 130
+5000 tray circulo.txt
+5001 serial tray
+9000 pin 2 0
+9300 pin 2 1
+10000 serial home
+13000 serial ir 130 35 130
+17000 tray circulo.txt
+17001 serial tray
+21000 serial x
+23000 serial pos
+23500 end
