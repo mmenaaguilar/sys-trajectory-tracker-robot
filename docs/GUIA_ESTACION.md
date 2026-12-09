@@ -12,10 +12,10 @@ Es lo mismo que se hace en una celda de pegado o sellado: la trayectoria sale de
 | Carpeta / archivo | Qué es |
 |---|---|
 | `firmware/EstacionBrazo/` | Sketch del Arduino Uno (`EstacionBrazo.ino`, `kin.h`, `consola.h`). Reemplaza a `ParticulaLibre` |
-| `estacion_web/INICIAR.bat` | Doble clic: abre la estación web en el navegador |
-| `estacion_web/` | La aplicación web completa. Funciona **sin internet**: three.js viene incluido en `vendor/` |
-| `estacion_web/programa_demo.json` | Programa de la demo: corazón + borde de la pieza. Se carga con «Abrir…» |
-| `estacion_web/modelos/marco_parabrisas.stl` | Pieza de ejemplo para la demo «seguir el borde» (90 × 60 × 35 mm). Hay que imprimirla |
+| `web/INICIAR.bat` | Doble clic: abre la estación web en el navegador |
+| `web/` | La aplicación web completa. Funciona **sin internet**: three.js viene incluido en `vendor/` |
+| `web/programa_demo.json` | Programa de la demo: corazón + borde de la pieza. Se carga con «Abrir…» |
+| `web/modelos/marco_parabrisas.stl` | Pieza de ejemplo para la demo «seguir el borde» (90 × 60 × 35 mm). Hay que imprimirla |
 
 ## 2. Cableado de la consola
 
@@ -74,7 +74,7 @@ Abrir el Monitor Serie del IDE: **115200 baudios, «Nueva línea»**.
 
 ## 5. La estación web
 
-- **Abrirla:** doble clic en `estacion_web/INICIAR.bat`. Necesita Python instalado; si no está, instalarlo de python.org marcando «Add to PATH». Se abre `http://localhost:8090` y la ventana negra debe quedar abierta. **Usar Chrome o Edge**: Firefox no tiene Web Serial. Abrir `index.html` con doble clic no sirve; hay que entrar por `INICIAR.bat`.
+- **Abrirla:** doble clic en `web/INICIAR.bat`. Necesita Python instalado; si no está, instalarlo de python.org marcando «Add to PATH». Se abre `http://localhost:8090` y la ventana negra debe quedar abierta. **Usar Chrome o Edge**: Firefox no tiene Web Serial. Abrir `index.html` con doble clic no sirve; hay que entrar por `INICIAR.bat`.
 - **Conectar robot (USB):** se elige el puerto del Arduino. Al abrir el puerto, el Uno se reinicia y **el brazo salta a home**, así que conviene que ya esté cerca de home. Desde ese momento el gemelo 3D sigue al robot real.
 - **Pestañas:**
   - **Programa:** lista de trazos y cursor 3D (se arrastran las flechas). El primer punto de cada trazo se alcanza **con el LED apagado** y el resto se dibuja con el LED encendido. Arriba aparece el veredicto: «Todo alcanzable y seguro» o la lista de puntos con problemas.
@@ -83,7 +83,7 @@ Abrir el Monitor Serie del IDE: **115200 baudios, «Nueva línea»**.
   - **Robot:** ejecutar el programa, frenar suave, home y soltar servos. También pasa trazos a la consola (EEPROM) y al revés.
   - **Registro:** todo lo que dice el robot, y una línea para escribirle comandos.
 - **Teclas:** `Espacio` simula y pausa, `Esc` = PARO, `Supr` borra el punto seleccionado, `Ctrl+Z` deshace.
-- El programa se guarda solo en el navegador. «Guardar…» lo baja como `.json` y conviene llevar una copia a la presentación. **`estacion_web/programa_demo.json`** es el programa de la demo (corazón + borde de la pieza); se carga con «Abrir…».
+- El programa se guarda solo en el navegador. «Guardar…» lo baja como `.json` y conviene llevar una copia a la presentación. **`web/programa_demo.json`** es el programa de la demo (corazón + borde de la pieza); se carga con «Abrir…».
 - **El corazón ya no está en el firmware.** Para tenerlo sin PC: seleccionar el trazo en la web → pestaña Robot → «Guardar trazo en el robot». Después, el botón REPRODUCIR de la consola lo dibuja solo.
 
 ## 6. Guion sugerido para la presentación (5–7 min)
