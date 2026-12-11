@@ -140,8 +140,6 @@ body[data-modo="particula"] #pestanas button[data-p="programa"] { display: none;
 #lblZona.mal { color: var(--mal); }
 
 /* panel de la particula libre: filas de la zona, ayuda y recorridos guardados */
-.zona-fila { border-left: 3px solid transparent; padding-left: 6px; border-radius: 3px; }
-.zona-fila.activa { border-left-color: var(--acento); background: #3a8dde14; }
 .zona-tit { width: 100%; font-size: 12.5px; color: var(--txt2); }
 .zona-tit small { color: var(--txt2); opacity: .8; }
 button.ayuda { width: 20px; height: 20px; padding: 0; border-radius: 50%; font: italic 600 12px Georgia, serif; line-height: 18px; vertical-align: middle; margin-left: 6px; }
