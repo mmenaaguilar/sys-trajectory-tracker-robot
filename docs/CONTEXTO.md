@@ -31,10 +31,11 @@
 `EstacionBrazo` no tiene el modo `libre` de `firmware/anteriores/ParticulaLibre` (la flash del Uno está llena). Por eso la partícula libre se agregó **en la web**, como **módulo independiente**. El firmware no cambió.
 
 - **Modos en la barra superior** (selector con íconos, `js/ui/modos.js`): **Programa** (trazos, el de siempre) y **Partícula libre**.
+  - **En modo Partícula** se oculta la pestaña **Programa**, la pestaña Crear pasa a llamarse **«Partícula»**, y la vista 3D **no muestra los trazos del programa, el cursor ni la postura fantasma**: solo la zona y la estela del recorrido actual. Así no se confunde lo que se inventa (partícula) con lo que se repite (programa). Al volver a modo Programa todo reaparece.
   - **La barra de arriba es para el robot físico:** sin robot, ▶, Home y Soltar quedan apagados en todos los modos. El **▶ actúa según el modo**: en Programa ejecuta el programa; en Partícula libre inicia la partícula en vivo. **⏸** frena, **■** es PARO, igual en los dos modos.
   - **Sin robot se usa «▶ Simular» (abajo)**, que reproduce la simulación **del modo activo**: el programa, o en Partícula una partícula simulada en vivo (ver más abajo). La barra de tiempo, ×1/×2/×4 y la estela son las mismas. Lo hace `ui/simulacion.js` (`simActiva()`): un modo puede registrar su propia `simulacion()`; si no, se usa la del programa.
   - El selector se bloquea mientras el robot trabaja.
-  - **La pestaña Crear cambia con el modo:** en Programa muestra las herramientas de trazos (plano, figuras, dibujo, SVG, pieza); en Partícula libre, solo los ajustes de la partícula (duración en s, 0 = hasta frenarla; centro y semiejes; «Mostrar zona en 3D»; «Guardar el recorrido en Programa»; «Guardar simulación como trazo»). Al elegir Partícula se abre Crear. El elipsoide de la zona solo se ve en ese modo; el plano amarillo, solo en Programa. Lo hace el CSS con `<body data-modo="…">`.
+  - **La pestaña Crear cambia con el modo:** en Programa muestra las herramientas de trazos (plano, figuras, dibujo, SVG, pieza); en Partícula libre, solo los ajustes de la partícula (duración en s, 0 = hasta frenarla; centro y semiejes; «Mostrar zona en 3D»; «Último recorrido» con «Guardar en Programa»). Al elegir Partícula se abre Crear. El elipsoide de la zona solo se ve en ese modo; el plano amarillo, solo en Programa. Lo hace el CSS con `<body data-modo="…">`.
   - Los modos se **registran solos**: Programa en `ui/ejecucion.js`, Partícula en `ui/particula-ui.js` (nombre, ícono, acción del ▶ y, si tiene, su `simulacion()` para «▶ Simular»). El panel ya **no** tiene botones Iniciar/Detener.
 - **En vivo:** la web genera **cada punto en el momento en que el Arduino lo pide** (`#N 2` durante `tray`). La lógica es la de ParticulaLibre:
   - la punta se mueve dentro de un elipsoide (centro 115, 0, 120 y semiejes 40 × 70 × 45 mm, en `CONFIG.particula`);
@@ -55,13 +56,8 @@
   - La barra de tiempo **solo muestra el avance** (no se puede adelantar); cada «▶ Simular» desde el principio es un **recorrido nuevo**; pausa y ▶ siguen el mismo.
   - **Duración** como en vivo: al cumplirse deja de inventar puntos, recorre los que ya tenía (~2–3 s más) y vuelve a home. Con 0 sigue hasta pausarla.
   - Al agregar puntos solo cambian los últimos ~1,5 s del trazo simulado, así que lo ya mostrado no cambia (verificado: 0 posturas mostradas cambiaron en 4 corridas).
-  - «Guardar simulación como trazo» guarda lo recorrido hasta ese momento. Lo hace `simVivo` (registrado por `ui/particula-ui.js`, usado por `ui/simulacion.js`).
-- **Grabación en Programa** (casilla «Guardar el recorrido en Programa», marcada por defecto):
-  - el recorrido se va guardando como un trazo *«Partícula hh:mm»*, actualizado cada ~1 s;
-  - su primer punto es donde arranca (se alcanza sin dibujar, como en cualquier trazo);
-  - **Deshacer** borra la grabación entera;
-  - tope de 3000 puntos: después la partícula sigue, pero ya no se graba;
-  - el trazo grabado es un trazo normal: ▶ lo repite (manda exactamente los mismos puntos), se puede editar, guardar en `.json` o pasar a la consola.
+  - También queda como «Último recorrido» (lo recorrido hasta ese momento). Lo hace `simVivo` (registrado por `ui/particula-ui.js`, usado por `ui/simulacion.js`).
+- **Último recorrido (sin grabación automática, desde el 10-dic):** lo último que hizo la partícula, sea simulación o robot, queda **en memoria** como «Último recorrido» (recuadro en el panel). **No se guarda solo**: «Guardar en Programa» lo pasa a Programa como trazo *«Recorrido partícula hh:mm (simulación|robot)»*, y en modo Programa ▶ lo repite exacto. Al empezar otro recorrido se reemplaza; si no se había guardado, avisa «El recorrido anterior no se guardó». Con el robot, ⏸ y PARO lo recortan donde quedó el brazo y reanudar suma al mismo. (Antes había una casilla «Guardar el recorrido en Programa» que grababa sola: se quitó porque el trazo guardado se veía encima del recorrido nuevo y confundía.)
 - **Reanudar (desde el ▶ de la barra):**
   - al frenar (⏸, Detener o PARO), el robot descarta lo que tenía en cola; la web **recorta** el trazo hasta el punto exacto donde quedó el brazo (tramo más cercano a la última posición `@`, como el reanudar de programas);
   - el ▶ muestra el punto amarillo; su aviso dice «Se frenó la partícula libre… Reanudar / Empezar partícula libre de cero / Cancelar». **Reanudar** sigue con lo que se frenó y **cambia al modo** que corresponde (por ejemplo, si estás en Programa y se frenó la partícula, vuelve al modo Partícula y sigue); **empezar de cero** arranca el **modo activo** desde el principio (en modo Programa el botón sigue diciendo «Desde el inicio»);

@@ -140,7 +140,7 @@ export function actualizarCursor(p, editar = true) {
   $('cursorOk').className = 'chip ' + (s ? 'ok' : 'mal');
   $('cursorOk').textContent = s ? 'alcanzable' : 'fuera de alcance';
   E.escena.colorCursor(!!s);
-  E.escena.mostrarFantasma($('chkFantasma').checked && s && !E.rep.activa ? s.q : null);
+  E.escena.mostrarFantasma($('chkFantasma').checked && s && !E.rep.activa && E.modo === 'programa' ? s.q : null);
   // arrastrando con un punto seleccionado: lo mueve
   const sel = E.sel;
   if (editar && sel.trazo >= 0 && sel.punto >= 0 && E.prog.trazos[sel.trazo]) {
@@ -160,7 +160,7 @@ export function cargarProgramaGuardado() {
 
 export function iniciarPrograma() {
   const escena = E.escena;
-  escena.onSeleccion = (t, k) => { pestana('programa'); seleccionar(t, k); };
+  escena.onSeleccion = (t, k) => { if (E.modo !== 'programa') return; pestana('programa'); seleccionar(t, k); };   // en otro modo los trazos no se ven
   escena.onCursor = p => actualizarCursor(p);
   escena.onFinArrastre = () => { if (arrastrando) { arrastrando = false; despuesDeCambio(); } };
   ['cx', 'cy', 'cz'].forEach(id => $(id).onchange = () => {

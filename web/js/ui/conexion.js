@@ -46,7 +46,7 @@ export function actualizarConexion() {
   const b = $('btnEjecutar'), txt = !c ? 'Conecta el robot para ejecutar (sin robot: «▶ Simular», abajo)'
     : ocupado ? 'Frenar suave (después, ▶ permite reanudar)'
       : E.reanudar ? 'Reanudar o empezar de cero'
-        : E.modo === 'programa' || !m ? 'Ejecutar en el robot' : `Iniciar: ${m.nombre}`;
+        : E.modo === 'programa' || !m ? 'Ejecutar en el robot' : m.titulo || `Iniciar: ${m.nombre}`;
   b.classList.toggle('frenar', ocupado);
   b.classList.toggle('reanudar', !ocupado && !!E.reanudar);
   b.title = txt; b.setAttribute('aria-label', txt);

@@ -2,21 +2,23 @@
 // superior (ui/modos.js) y usa el enganche generico de reanudar (E.reanudar con seguir()); no cambia nada
 // de lo demas. Con robot se maneja con la barra de arriba: ▶ inicia, ⏸ frena, ▶ reanuda, ■ PARO.
 // Sin robot: «▶ Simular» (abajo) la simula EN VIVO, igual que con el robot (ver abajo).
-// Sus ajustes estan en la pestaña Crear (seccion #secParticula, visible solo en este modo).
+// Sus ajustes estan en la pestaña Crear, que en este modo se llama «Partícula» (seccion #secParticula). En este
+// modo no se muestran la pestaña Programa ni los trazos del programa en la vista 3D: solo la zona y la estela del
+// recorrido actual, para no confundir lo que se inventa (partícula) con lo que se repite (programa).
 // Para quitarlo: borrar este archivo, nucleo/particula.js, robot/tray-vivo.js, su bloque en index.html,
 // CONFIG.particula y sus dos lineas en app.js.
 //
 // Con robot: la punta deambula en vivo; cada punto se genera cuando el Arduino lo pide (tray en vivo).
-//   - Si «Guardar el recorrido» esta marcado, el recorrido se va guardando como un trazo de Programa.
-//   - Frenar (⏸ de la barra) o PARO: el trazo se recorta a lo que el brazo recorrio de verdad
-//     y el ▶ de la barra ofrece reanudar: sigue deambulando desde donde quedo y agrega al mismo trazo.
+//   - El recorrido queda como «Último recorrido» (en memoria); se guarda en Programa solo con su boton.
+//   - Frenar (⏸ de la barra) o PARO: el ultimo recorrido se recorta a lo que el brazo recorrio de verdad
+//     y el ▶ de la barra ofrece reanudar: sigue deambulando desde donde quedo y suma al mismo recorrido.
 //   - Duracion cumplida: termina; no queda nada para reanudar.
 // Simulacion (sin robot), EN VIVO como con el robot: no hay recorrido hecho de antemano. Mientras «▶ Simular»
 // avanza, se van inventando los puntos que hacen falta (unos segundos por delante, como la cola del Arduino) y
 // se pasan por el simulador del firmware. La barra de tiempo solo muestra el avance (no se puede adelantar).
 // Misma duracion que en vivo: al cumplirse deja de inventar puntos, recorre los que ya tenia y vuelve a home;
 // con duracion 0 sigue hasta pausarla. Pausa y ▶ siguen el mismo recorrido; empezar de nuevo = recorrido
-// nuevo. «Guardar simulación como trazo» guarda lo recorrido hasta ese momento.
+// nuevo. Tambien queda como «Último recorrido» (lo recorrido hasta ese momento).
 import * as THREE from 'three';
 import * as kin from '../nucleo/kin.js';
 import { crearParticula, siguiente, enZona } from '../nucleo/particula.js';
@@ -26,7 +28,7 @@ import { CONFIG } from '../config.js';
 import { E } from './estado.js';
 import { $, fmt1, aviso } from './util.js';
 import { tarea, actualizarConexion } from './conexion.js';
-import { cambio, despuesDeCambio } from './programa.js';
+import { cambio, actualizarCursor } from './programa.js';
 import { registrarModo } from './modos.js';
 import { pestana } from './pestanas.js';
 import { pausa } from './simulacion.js';
@@ -37,12 +39,12 @@ const COLOR_ZONA = 0xb48cff;
 // icono del modo en el selector de la barra: un camino al azar con puntos
 const ICONO = '<svg viewBox="0 0 24 24"><path d="M5 15c2-6 5 2 7-3s4-5 7-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="10" r="1.8" fill="currentColor"/><circle cx="6" cy="19.5" r="1" fill="currentColor"/><circle cx="10.5" cy="4.5" r="1" fill="currentColor"/><circle cx="17" cy="18" r="1" fill="currentColor"/></svg>';
 const MARGEN_INICIO = 0.8;   // si la punta esta mas afuera que esto (enZona), primero va al centro
-const MAX_GRABAR = 3000;     // puntos: mas alla deja de agregar al trazo (la particula sigue)
-const CADA_GRABAR = 4;       // el trazo se actualiza cada 4 cuadros de 250 ms (1 s)
+const MAX_GRABAR = 3000;     // puntos: mas alla deja de sumar al ultimo recorrido (la particula sigue)
+const CADA_GRABAR = 4;       // el ultimo recorrido se actualiza cada 4 cuadros de 250 ms (1 s)
 const MISMO = 0.5;           // mm: dos puntos mas cerca que esto son el mismo
 
 let corriendo = false, detener = false, t0 = 0, nPuntos = 0, reloj = null, durRun = 0;
-let ses = null;      // particula frenada que se puede reanudar: { zona, st, tz, x, restante }
+let ses = null;      // particula frenada que se puede reanudar: { zona, st, rec, x, restante }
 let viva = null;   // simulacion en vivo (sin robot): { zona, st, vel, dur, pts, sim, completa }
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -54,7 +56,50 @@ function proyectar(p, a, b) {
   const c = [0, 1, 2].map(j => a[j] + ab[j] * t);
   return { d: dist(p, c), c };
 }
-const nombreNuevo = () => { const h = new Date(); return `Partícula ${String(h.getHours()).padStart(2, '0')}:${String(h.getMinutes()).padStart(2, '0')}`; };
+const nombreNuevo = () => { const h = new Date(); return `Recorrido partícula ${String(h.getHours()).padStart(2, '0')}:${String(h.getMinutes()).padStart(2, '0')}`; };
+// los puntos de seq hasta donde esta la punta R: el tramo mas cercano (sin pasar de lo mandado) y el punto exacto
+function cortarEn(seq, R) {
+  let mejor = Infinity, s = seq.length, x = seq[seq.length - 1];
+  for (let i = 1; i < seq.length; i++) {
+    const { d, c } = proyectar(R, seq[i - 1], seq[i]);
+    if (d <= mejor + CONFIG.reanudar.empateTramo) { mejor = Math.min(mejor, d); s = i; x = c; }
+  }
+  const hecho = seq.slice(0, s);
+  x = red(x);
+  if (dist(x, hecho[hecho.length - 1]) >= MISMO) hecho.push(x);
+  return hecho;
+}
+
+// ---------------- ultimo recorrido (simulacion o robot) ----------------
+// Lo ultimo que hizo la particula. NO se guarda solo: «Guardar en Programa» lo pasa a Programa como un trazo
+// (alli ▶ lo repite exacto). Al empezar otro se reemplaza; si no se habia guardado, se avisa.
+//   { origen: 'simulación' | 'robot', puntos(): [[x,y,z],...], guardadoN: cantidad de puntos ya guardados }
+let ult = null, tUlt = 0;
+function nuevoUltimo(u) {
+  if (ult && ult.puntos().length > 1 && ult.guardadoN !== ult.puntos().length) aviso('El recorrido anterior no se guardó.', true, 3000);
+  u.guardadoN = 0;
+  ult = u;   // el mismo objeto (el robot le va sumando puntos)
+  mostrarUltimo(true);
+  return ult;
+}
+function mostrarUltimo(ya = false) {
+  if (!ya && performance.now() - tUlt < 250) return;   // como mucho 4 veces por segundo
+  tUlt = performance.now();
+  const n = ult ? ult.puntos().length : 0, guardado = ult && n > 1 && ult.guardadoN === n;
+  $('partUltimo').textContent = !ult ? 'Todavía no hay recorrido.'
+    : `${ult.origen} · ${n} puntos${guardado ? ' · guardado en Programa' : ''}`;
+  $('btnPartGuardar').disabled = n < 2 || guardado;
+}
+function guardarUltimo() {
+  if (!ult) return;
+  const pts = ult.puntos().map(red);
+  if (pts.length < 2) { aviso('Todavía no hay recorrido para guardar.', true); return; }
+  const nombre = `${nombreNuevo()} (${ult.origen})`;
+  cambio(() => { E.prog.trazos.push({ nombre, puntos: pts }); });
+  ult.guardadoN = pts.length;
+  mostrarUltimo(true);
+  aviso(`Guardado en Programa («${nombre}»). Para repetirlo exacto: modo Programa → ▶`, true, 5000);
+}
 // frenada pedida: el ⏸ de la barra o PARO (E.detenerPrograma, ui/ejecucion.js)
 const frenada = () => detener || E.detenerPrograma;
 
@@ -92,10 +137,19 @@ function empezarSim() {
   const r = kin.ikCentrado(...zona.centro);
   if (!r) { aviso('El centro de la zona está fuera del alcance del brazo.'); viva = null; return false; }
   const vel = +$('vel').value;
-  viva = { zona, vel, dur: +$('partDur').value, pts: [zona.centro.slice()], sim: null, completa: false,
+  viva = { zona, vel, dur: +$('partDur').value, pts: [zona.centro.slice()], sim: null, completa: false, visto: 0,
     st: crearParticula({ zona, velMm: vel, p0: zona.centro, q0: r.q }) };
   asegurarSim(0);
-  $('btnPartGuardarSim').disabled = false;
+  const v = viva;
+  // lo recorrido hasta el ultimo cuadro mostrado de ESTA corrida (v.visto: no depende del reproductor,
+  // que vuelve a 0 al empezar otra)
+  nuevoUltimo({ origen: 'simulación', puntos: () => {
+    const i = v.visto;
+    if (!v.sim || i < primerLed(v.sim)) return v.pts.slice(0, 1);   // todavia yendo a la zona
+    if (i >= ultimoLed(v.sim)) return v.pts.slice();               // ya dibujo todo (volviendo a home o terminada)
+    const f = v.sim.frames[i];
+    return cortarEn(v.pts, kin.fk(f.q));
+  } });
   return true;
 }
 // inventa puntos hasta que la simulacion cubra el cuadro i con margen (como el robot pidiendo con #N)
@@ -121,31 +175,15 @@ function asegurarSim(i) {
 function estadoSim(i) {
   const v = viva;
   if (!v || !v.sim) return { texto: '0.0 s · en vivo', frac: 0 };
+  v.visto = Math.max(v.visto, Math.min(i, v.sim.frames.length - 1));   // hasta donde se mostro esta corrida
   const t0 = primerLed(v.sim), fin = i >= v.sim.frames.length - 1;
   const dib = t0 >= 0 && i > t0 ? (Math.min(i, ultimoLed(v.sim)) - t0) * DT : 0;   // tiempo dibujando (LED encendido)
+  mostrarUltimo(fin);
   if (fin) { estado(`Simulación terminada: ${dib.toFixed(0)} s dibujando, ${v.pts.length - 1} puntos. «▶ Simular» empieza otra.`); return { texto: `${(i * DT).toFixed(1)} s · terminada`, frac: 1 }; }
-  const etapa = t0 < 0 || i < t0 ? 'yendo a la zona' : v.completa && v.dur > 0 && dib >= v.dur ? 'terminando' : 'en vivo';
+  const etapa = t0 < 0 || i < t0 ? 'yendo a la zona' : v.completa && v.dur > 0 && dib >= v.dur ? 'terminando' : 'en vivo · recorrido nuevo';
   estado(`Simulando en vivo · ${dib.toFixed(0)} s${v.dur > 0 ? ' de ' + v.dur : ''} · ${v.pts.length - 1} puntos inventados`);
   return { texto: `${(i * DT).toFixed(1)} s · ${etapa}`, frac: v.dur > 0 ? Math.min(1, dib / v.dur) : 0 };
 }
-// guarda lo recorrido hasta ahora (corta el ultimo tramo donde esta la punta)
-function guardarSimulacion() {
-  const v = viva;
-  if (!v || !v.sim) return;
-  const f = v.sim.frames[Math.min(E.rep.i, v.sim.frames.length - 1)];
-  const R = kin.fk(f.q);
-  let mejor = Infinity, s = 1, x = v.pts[0];
-  for (let k = 1; k < v.pts.length; k++) {
-    const { d, c } = proyectar(R, v.pts[k - 1], v.pts[k]);
-    if (d <= mejor + CONFIG.reanudar.empateTramo) { mejor = Math.min(mejor, d); s = k; x = c; }
-  }
-  const pts = v.pts.slice(0, s).map(red);
-  x = red(x); if (dist(x, pts[pts.length - 1]) >= MISMO) pts.push(x);
-  if (pts.length < 2) { aviso('Todavía no hay recorrido para guardar.', true); return; }
-  cambio(() => { E.prog.trazos.push({ nombre: nombreNuevo() + ' (simulación)', puntos: pts }); E.sel = { trazo: E.prog.trazos.length - 1, punto: -1 }; });
-  aviso(`Simulación guardada como trazo en Programa (${pts.length} puntos).`, true, 2500);
-}
-
 function estado(txt) { $('lblPart').textContent = txt; }
 function mostrarProgreso() {
   const s = (performance.now() - t0) / 1000, dur = durRun;
@@ -165,46 +203,34 @@ async function enVivo(zona, reanudando = false) {
   const previo = reanudando ? ses : null;
   ses = null;
   E.reanudar = null;
-  let seq = [], tz = null, base = 0, st, ticks = 0;
-  const grabar = $('chkPartGrabar').checked;
+  let seq = [], rec = null, base = 0, st, ticks = 0, lleno = false;
 
-  // pasa al trazo los puntos mandados que todavia no estan (cada ~1 s)
+  // pasa al ultimo recorrido los puntos mandados que todavia no estan (cada ~1 s)
   const volcar = () => {
-    if (!tz) return;
-    if (!E.prog.trazos.includes(tz)) { tz = null; return; }   // lo borraron o deshicieron: deja de grabar
-    const faltan = seq.slice(tz.puntos.length - base);
+    if (!rec || lleno) return;
+    const faltan = seq.slice(rec.pts.length - base);
     if (!faltan.length) return;
-    if (tz.puntos.length + faltan.length > MAX_GRABAR) { aviso(`El trazo llegó a ${MAX_GRABAR} puntos: se deja de grabar (la partícula sigue).`, true); tz = null; return; }
-    tz.puntos.push(...faltan);
-    despuesDeCambio();
+    if (rec.pts.length + faltan.length > MAX_GRABAR) { aviso(`El recorrido llegó a ${MAX_GRABAR} puntos: no se suman más (la partícula sigue).`, true); lleno = true; return; }
+    rec.pts.push(...faltan);
+    mostrarUltimo();
   };
   // al frenar: el robot descarta lo que tenia en cola. Se busca donde quedo (tramo mas cercano a la
   // ultima postura @, entre los puntos mandados) y el trazo se corta ahi, con el punto exacto.
   const recortar = () => {
-    let x = seq[seq.length - 1], s = seq.length;
-    if (E.robotQ && seq.length > 1) {
-      const R = kin.fk(E.robotQ);
-      let mejor = Infinity;
-      for (let i = 1; i < seq.length; i++) {
-        const { d, c } = proyectar(R, seq[i - 1], seq[i]);
-        if (d <= mejor + CONFIG.reanudar.empateTramo) { mejor = Math.min(mejor, d); s = i; x = c; }
-      }
-    }
-    x = red(x);
-    const hecho = seq.slice(0, s);
-    if (dist(x, hecho[hecho.length - 1]) >= MISMO) hecho.push(x);
+    const hecho = E.robotQ && seq.length > 1 ? cortarEn(seq, kin.fk(E.robotQ)) : seq.slice();
     seq = hecho;
-    if (tz && E.prog.trazos.includes(tz)) { tz.puntos = tz.puntos.slice(0, base).concat(hecho); despuesDeCambio(); }
+    if (rec && !lleno) rec.pts = rec.pts.slice(0, base).concat(hecho);
+    mostrarUltimo(true);
     return hecho[hecho.length - 1];
   };
   const quedaReanudable = (x, st, restante) => {
-    ses = { zona, st, tz: tz && E.prog.trazos.includes(tz) ? tz : null, x, restante };
+    ses = { zona, st, rec, x, restante };
     const s = ses;
     E.reanudar = {
       tipo: 'particula', modo: 'particula',
       seguir: () => enVivo(s.zona, true),
       texto: () => 'Partícula libre frenada · ▶ para reanudar',
-      dialogo: () => `Se frenó la partícula libre${s.tz ? ` (trazo «${s.tz.nombre}», ${s.tz.puntos.length} puntos)` : ''}. «Reanudar» sigue deambulando desde donde está el brazo${s.tz ? ' y agrega al mismo trazo' : ''}.`,
+      dialogo: () => `Se frenó la partícula libre (último recorrido: ${s.rec.pts.length} puntos). «Reanudar» sigue deambulando desde donde está el brazo y suma al mismo recorrido.`,
     };
   };
 
@@ -222,10 +248,10 @@ async function enVivo(zona, reanudando = false) {
         p0 = previo.x.slice(); q0 = kin.ikCentrado(...p0).q;
       } else { p0 = red(aqui); q0 = E.robotQ; }
       Object.assign(st, { p: p0.slice(), q: q0.slice(), phi: kin.phiDe(q0), intentos: 0 });   // sigue con la misma direccion
-      // sigue en el mismo trazo si todavia existe y termina donde se freno
-      if (grabar && previo.tz && E.prog.trazos.includes(previo.tz) && dist(previo.tz.puntos[previo.tz.puntos.length - 1], previo.x) < MISMO) {
-        tz = previo.tz;
-        if (dist(p0, previo.x) >= MISMO) tz.puntos.push(p0.slice());
+      // sigue sumando al mismo ultimo recorrido (si sigue siendo el ultimo y termina donde se freno)
+      if (previo.rec && previo.rec === ult && dist(previo.rec.pts[previo.rec.pts.length - 1], previo.x) < MISMO) {
+        rec = previo.rec;
+        if (dist(p0, previo.x) >= MISMO) rec.pts.push(p0.slice());
       }
     } else {
       E.escena.limpiarEstelas();
@@ -241,12 +267,12 @@ async function enVivo(zona, reanudando = false) {
       restante = +$('partDur').value;
     }
     if (frenada()) { estado('Frenada antes de empezar.'); return; }
-    if (grabar && !tz) {   // trazo nuevo (un solo paso de historial: Deshacer lo borra entero)
-      const nombre = nombreNuevo();
-      cambio(() => { E.prog.trazos.push({ nombre, puntos: [p0.slice()] }); });
-      tz = E.prog.trazos[E.prog.trazos.length - 1];
+    if (!rec) {   // recorrido nuevo: reemplaza al ultimo (avisa si no se habia guardado)
+      const r = { origen: 'robot', pts: [p0.slice()] };
+      r.puntos = () => r.pts;
+      rec = nuevoUltimo(r);
     }
-    base = tz ? tz.puntos.length - 1 : 0;   // indice de p0 en el trazo
+    base = rec.pts.length - 1;   // indice de p0 en el recorrido
     seq = [p0.slice()];
 
     durRun = restante;
@@ -260,12 +286,13 @@ async function enVivo(zona, reanudando = false) {
     const s = (performance.now() - t0) / 1000;
     if (r.fin === 'ok') {   // duracion cumplida (o se atasco): recorrio todo lo mandado
       volcar();
-      estado(`Terminada: ${s.toFixed(0)} s, ${r.puntos} puntos${tz ? ` · guardada en «${tz.nombre}»` : ''}.`);
+      mostrarUltimo(true);
+      estado(`Terminada: ${s.toFixed(0)} s, ${r.puntos} puntos. «Guardar en Programa» la guarda como trazo.`);
       aviso('Partícula libre terminada.', true);
     } else if (r.fin === 'frenado') {
       const x = recortar();
       quedaReanudable(x, st, durRun > 0 ? Math.max(1, durRun - s) : 0);
-      estado(`Frenada: ${s.toFixed(0)} s${tz ? ` · «${tz.nombre}» con ${tz.puntos.length} puntos` : ''}. ▶ (arriba) para reanudar.`);
+      estado(`Frenada: ${s.toFixed(0)} s · último recorrido con ${rec.pts.length} puntos. ▶ (arriba) para reanudar.`);
       aviso('Partícula libre frenada: ▶ para reanudar.', true);
     } else {
       recortar();
@@ -278,7 +305,7 @@ async function enVivo(zona, reanudando = false) {
       const s = (performance.now() - t0) / 1000;
       const x = recortar();
       quedaReanudable(x, st, durRun > 0 ? Math.max(1, durRun - s) : 0);
-      estado(`Detenida con PARO${tz ? ` · «${tz.nombre}» con ${tz.puntos.length} puntos` : ''}. ▶ (arriba) para reanudar.`);
+      estado(`Detenida con PARO · último recorrido con ${rec.pts.length} puntos. ▶ (arriba) para reanudar.`);
       return;
     }
     if (frenada() && !st) { estado('Frenada antes de empezar.'); return; }   // ⏸ mientras iba a la zona
@@ -287,6 +314,19 @@ async function enVivo(zona, reanudando = false) {
   } finally {
     clearInterval(reloj); reloj = null; corriendo = false;
   }
+}
+
+// al entrar a este modo: la pestaña Crear pasa a llamarse «Partícula» (la de Programa se oculta por CSS) y la
+// vista 3D deja de mostrar los trazos del programa, el cursor y la postura fantasma; al salir, todo vuelve
+function vistaModo(on) {
+  const esc = E.escena;
+  document.querySelector('#pestanas button[data-p="crear"]').textContent = on ? 'Partícula' : 'Crear';
+  esc.capaTray.visible = !on;
+  esc.cursor.visible = !on;
+  esc.tc.getHelper().visible = !on;
+  esc.tc.enabled = !on;
+  if (on) esc.mostrarFantasma(null);
+  else actualizarCursor(esc.posCursor(), false);   // vuelve la postura fantasma, si estaba activada
 }
 
 // ▶ de la barra en este modo (desde cero): solo con el robot conectado
@@ -305,16 +345,16 @@ export function iniciarParticula() {
   $('partDur').value = P.duracion;
   ['partCx', 'partCy', 'partCz', 'partEx', 'partEy', 'partEz'].forEach(id => $(id).addEventListener('input', mostrarZona));
   $('chkPartZona').addEventListener('change', mostrarZona);
-  $('btnPartGuardarSim').addEventListener('click', guardarSimulacion);
-  $('btnPartGuardarSim').disabled = true;
+  $('btnPartGuardar').addEventListener('click', guardarUltimo);
+  mostrarUltimo(true);
   // la zona se ve solo con la pestaña Crear abierta (se observa la pestaña, sin tocar pestanas.js)
   new MutationObserver(mostrarZona).observe($('p-crear'), { attributes: true, attributeFilter: ['class'] });
   registrarModo('particula', {
     nombre: 'Partícula libre', icono: ICONO, orden: 2, ejecutar: iniciar,
+    titulo: 'Iniciar partícula libre (recorrido nuevo al azar)',   // el ▶ de la barra en este modo
     simulacion: () => viva?.sim || null,   // lo que reproduce «▶ Simular» en este modo
     simVivo: { empezar: empezarSim, asegurar: asegurarSim, estado: estadoSim },   // en vivo, como con el robot
-    // al entrar al modo se abren sus ajustes (Crear) y se prepara la simulacion; la zona solo se ve en este modo
-    alCambiar: on => { if (on) pestana('crear'); mostrarZona(); },
+    alCambiar: on => { vistaModo(on); if (on) pestana('crear'); mostrarZona(); },
   });
-  estado('Sin robot: «▶ Simular» (abajo) reproduce una partícula simulada. Con el robot conectado: ▶ (arriba) deambula en vivo.');
+  estado('Sin robot: «▶ Simular» (abajo) la simula en vivo. Con el robot conectado: ▶ (arriba) deambula en vivo. Cada inicio es un recorrido nuevo.');
 }
