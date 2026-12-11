@@ -180,13 +180,15 @@
         <button id="btnZonaDef" title="Vuelve a la zona de config.js">Zona por defecto</button>
       </div>
       <p class="nota" id="lblZona"></p>
-      <h3>Último recorrido <small>de la simulación o del robot</small></h3>
-      <div class="fila"><span id="partUltimo" class="nota"></span></div>
-      <div class="fila"><button id="btnPartGuardar" title="Lo guarda como un trazo de Programa; en modo Programa, ▶ lo repite exacto">Guardar en Programa</button></div>
-      <p class="nota" id="lblPart"></p>
       <h3>Recorridos guardados <small id="lblGuardadosN"></small></h3>
       <div id="listaPartGuardados"></div>
       <p class="nota" id="notaPartGuardados">Para ejecutarlos o editarlos: modo Programa.</p>
+      <!-- pie fijo al fondo del panel: lo ultimo que hizo la particula (simulacion o robot) y guardarlo -->
+      <div id="piePart">
+        <span id="partUltimo" class="nota"></span>
+        <span class="nota" id="lblPart"></span>
+        <button id="btnPartGuardar" title="Lo guarda como un trazo de Programa; en modo Programa, ▶ lo repite exacto">Guardar en Programa</button>
+      </div>
       </div>
     </div>
 

@@ -134,6 +134,14 @@ h3 small { text-transform: none; letter-spacing: 0; color: var(--txt2); font-wei
 /* la pestaña Crear muestra lo del modo activo */
 body:not([data-modo="particula"]) #secParticula { display: none; }
 body[data-modo="particula"] #secCrearTrazos { display: none; }
+/* modo particula: el pie (ultimo recorrido + guardar) queda fijo al fondo del panel; lo de arriba se desplaza */
+body[data-modo="particula"] #p-crear.activa { display: flex; flex-direction: column; padding-bottom: 0; }
+body[data-modo="particula"] #secParticula { flex: 1; display: flex; flex-direction: column; }
+#piePart { margin: auto -14px 0; position: sticky; bottom: 0; background: var(--panel); border-top: 1px solid var(--borde);
+  padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+#piePart .nota { margin: 0; }
+#piePart .nota:empty { display: none; }
+#piePart button { margin-top: 4px; }
 /* modo Partícula libre: la pestaña Programa no se usa (sus trazos se ejecutan en modo Programa) */
 body[data-modo="particula"] #pestanas button[data-p="programa"] { display: none; }
 #partUltimo { margin: 0; }
