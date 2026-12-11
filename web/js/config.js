@@ -60,11 +60,14 @@ export const CONFIG = {
     semiejes: [40, 70, 45],    // mm (x adelante, y a los lados, z arriba)
     duracion: 30,              // s; 0 = hasta detenerla
     previaSeg: 30,             // s de recorrido en la vista previa sin robot
+    semiejeMin: 10,            // mm: limites al agrandar o achicar la zona
+    semiejeMax: 150,
   },
 
   // claves con las que se guarda en el navegador (localStorage)
   guardado: {
     programa: 'estacion.programa',
     ajuste: 'estacion.ajuste',
+    particula: 'estacion.particula',   // zona y duracion de la particula libre
   },
 };
