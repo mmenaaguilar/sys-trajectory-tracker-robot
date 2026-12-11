@@ -137,3 +137,4 @@ body[data-modo="particula"] #secCrearTrazos { display: none; }
 /* modo Partícula libre: la pestaña Programa no se usa (sus trazos se ejecutan en modo Programa) */
 body[data-modo="particula"] #pestanas button[data-p="programa"] { display: none; }
 #partUltimo { margin: 0; }
+#lblZona.mal { color: var(--mal); }

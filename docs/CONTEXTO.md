@@ -37,6 +37,9 @@
   - El selector se bloquea mientras el robot trabaja.
   - **La pestaña Crear cambia con el modo:** en Programa muestra las herramientas de trazos (plano, figuras, dibujo, SVG, pieza); en Partícula libre, solo los ajustes de la partícula (duración en s, 0 = hasta frenarla; centro y semiejes; «Mostrar zona en 3D»; «Último recorrido» con «Guardar en Programa»). Al elegir Partícula se abre Crear. El elipsoide de la zona solo se ve en ese modo; el plano amarillo, solo en Programa. Lo hace el CSS con `<body data-modo="…">`.
   - Los modos se **registran solos**: Programa en `ui/ejecucion.js`, Partícula en `ui/particula-ui.js` (nombre, ícono, acción del ▶ y, si tiene, su `simulacion()` para «▶ Simular»). El panel ya **no** tiene botones Iniciar/Detener.
+- **Zona (el «huevo»):** se edita con los números o **arrastrándola en la vista 3D** con sus propias flechas (no las del cursor de Programa): «Mover» cambia el centro y «Tamaño» los semiejes (de 10 a 150 mm, en `CONFIG.particula`); «Zona por defecto» vuelve a la de `config.js`. Las flechas se ocultan mientras simula o el robot trabaja (la zona vale para el próximo recorrido).
+  - **Alcance:** se prueban 300 puntos fijos repartidos en la zona y se muestra «Zona: N % alcanzable»; el huevo queda violeta (≥ 70 %), amarillo (40–70 %: la partícula solo usa la parte alcanzable) o rojo (< 40 % o centro inalcanzable: se va a trabar seguido). La partícula nunca va a un punto imposible: cada punto se valida igual que antes.
+  - La zona y la duración se **guardan en el navegador** (`estacion.particula`).
 - **En vivo:** la web genera **cada punto en el momento en que el Arduino lo pide** (`#N 2` durante `tray`). La lógica es la de ParticulaLibre:
   - la punta se mueve dentro de un elipsoide (centro 115, 0, 120 y semiejes 40 × 70 × 45 mm, en `CONFIG.particula`);
   - avanza casi derecho, con un giro al azar; si no puede, prueba otra dirección hacia el centro, y si se atasca da media vuelta;

@@ -20,6 +20,7 @@
 // con duracion 0 sigue hasta pausarla. Pausa y ▶ siguen el mismo recorrido; empezar de nuevo = recorrido
 // nuevo. Tambien queda como «Último recorrido» (lo recorrido hasta ese momento).
 import * as THREE from 'three';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import * as kin from '../nucleo/kin.js';
 import { crearParticula, siguiente, enZona } from '../nucleo/particula.js';
 import { simularPrograma } from '../nucleo/simulador.js';
@@ -35,7 +36,8 @@ import { pausa } from './simulacion.js';
 
 // ===== PARAMETROS DE ESTE ARCHIVO =====
 const TAG_ZONA = 'particulaZona';   // capa de la escena 3D
-const COLOR_ZONA = 0xb48cff;
+const COLOR_ZONA = 0xb48cff, COLOR_ZONA_MEDIA = 0xffc84a, COLOR_ZONA_MALA = 0xff5a5a;   // alcance >=70 %, 40-70 %, <40 %
+const MUESTRAS_ALCANCE = 300;   // puntos de la zona que se prueban para el % alcanzable
 // icono del modo en el selector de la barra: un camino al azar con puntos
 const ICONO = '<svg viewBox="0 0 24 24"><path d="M5 15c2-6 5 2 7-3s4-5 7-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="10" r="1.8" fill="currentColor"/><circle cx="6" cy="19.5" r="1" fill="currentColor"/><circle cx="10.5" cy="4.5" r="1" fill="currentColor"/><circle cx="17" cy="18" r="1" fill="currentColor"/></svg>';
 const MARGEN_INICIO = 0.8;   // si la punta esta mas afuera que esto (enZona), primero va al centro
@@ -106,20 +108,94 @@ const frenada = () => detener || E.detenerPrograma;
 function leerZona() {
   return {
     centro: ['partCx', 'partCy', 'partCz'].map(id => +$(id).value),
-    semiejes: ['partEx', 'partEy', 'partEz'].map(id => Math.max(1, +$(id).value)),
+    semiejes: ['partEx', 'partEy', 'partEz'].map(id => Math.min(CONFIG.particula.semiejeMax, Math.max(CONFIG.particula.semiejeMin, +$(id).value))),
   };
 }
 
 // ---------------- dibujo en la vista 3D ----------------
+// La zona es un solo objeto (esfera de radio 1 escalada a los semiejes) que se reutiliza. Tiene sus propias
+// flechas de arrastre (no las del cursor de Programa, que editan puntos): «Mover» cambia el centro y «Tamaño»
+// los semiejes. Los numeros del panel y la zona 3D se sincronizan en los dos sentidos.
+let zonaObj = null, tcZona = null, modoArrastre = 'translate', tAlc = 0;
+const zonaVisible = () => E.modo === 'particula' && $('chkPartZona').checked && $('p-crear').classList.contains('activa');
+// las flechas solo con la zona visible y nada en marcha (la zona vale para el proximo recorrido)
+const arrastrable = () => zonaVisible() && !E.ocupado && !E.rep.activa;
 function mostrarZona() {
-  E.escena.limpiarExtra(TAG_ZONA);
-  if (E.modo !== 'particula' || !$('chkPartZona').checked || !$('p-crear').classList.contains('activa')) return;
+  const esc = E.escena;
+  if (!zonaObj) {
+    zonaObj = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.SphereGeometry(1, 20, 10)),
+      new THREE.LineBasicMaterial({ color: COLOR_ZONA, transparent: true, opacity: 0.35 }));
+    esc.agregarExtra(zonaObj, TAG_ZONA);
+    tcZona = new TransformControls(esc.camera, esc.renderer.domElement);
+    tcZona.setSize(0.8);
+    tcZona.addEventListener('dragging-changed', e => { esc.controls.enabled = !e.value; if (!e.value) { guardarZona(); calcularAlcance(); } });
+    tcZona.addEventListener('objectChange', alArrastrarZona);
+    tcZona.attach(zonaObj);
+    esc.scene.add(tcZona.getHelper());
+  }
   const z = leerZona();
-  const m = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.SphereGeometry(1, 20, 10)),
-    new THREE.LineBasicMaterial({ color: COLOR_ZONA, transparent: true, opacity: 0.35 }));
-  m.scale.set(...z.semiejes);
-  m.position.set(...z.centro);
-  E.escena.agregarExtra(m, TAG_ZONA);
+  zonaObj.scale.set(...z.semiejes);
+  zonaObj.position.set(...z.centro);
+  zonaObj.visible = zonaVisible();
+  actualizarArrastre();
+  clearTimeout(tAlc); tAlc = setTimeout(calcularAlcance, 250);
+}
+function actualizarArrastre() {
+  if (!tcZona) return;
+  const on = arrastrable();
+  tcZona.enabled = on;
+  tcZona.getHelper().visible = on;
+  tcZona.setMode(modoArrastre);
+}
+// arrastrando en 3D: limites y numeros del panel
+function alArrastrarZona() {
+  const P = CONFIG.particula;
+  for (const k of ['x', 'y', 'z']) zonaObj.scale[k] = Math.min(P.semiejeMax, Math.max(P.semiejeMin, Math.abs(zonaObj.scale[k])));
+  const r1 = v => Math.round(v);
+  ['partCx', 'partCy', 'partCz'].forEach((id, i) => { $(id).value = r1(zonaObj.position.getComponent(i)); });
+  ['partEx', 'partEy', 'partEz'].forEach((id, i) => { $(id).value = r1(zonaObj.scale.getComponent(i)); });
+}
+function cambiarModoArrastre(m) {
+  modoArrastre = m;
+  $('btnZonaMover').classList.toggle('primario', m === 'translate');
+  $('btnZonaTam').classList.toggle('primario', m === 'scale');
+  actualizarArrastre();
+}
+
+// ---- cuanto de la zona alcanza el brazo: se prueban puntos repartidos en el elipsoide ----
+// (siempre los mismos, para que el % no salte). La particula solo usa la parte alcanzable.
+const MUESTRA = (() => {
+  const pts = []; let a = 0.5;
+  for (let i = 0; pts.length < MUESTRAS_ALCANCE; i++) {
+    a = (a * 9301 + 49297) % 233280; const x = a / 233280 * 2 - 1;
+    a = (a * 9301 + 49297) % 233280; const y = a / 233280 * 2 - 1;
+    a = (a * 9301 + 49297) % 233280; const z = a / 233280 * 2 - 1;
+    if (x * x + y * y + z * z <= 1) pts.push([x, y, z]);
+  }
+  return pts;
+})();
+function calcularAlcance() {
+  if (!zonaObj || E.modo !== 'particula') return;
+  const z = leerZona();
+  let ok = 0;
+  for (const [x, y, w] of MUESTRA) if (kin.ikCentrado(z.centro[0] + x * z.semiejes[0], z.centro[1] + y * z.semiejes[1], z.centro[2] + w * z.semiejes[2])) ok++;
+  const pct = Math.round(100 * ok / MUESTRA.length);
+  const centroOk = !!kin.ikCentrado(...z.centro);
+  zonaObj.material.color.setHex(!centroOk || pct < 40 ? COLOR_ZONA_MALA : pct < 70 ? COLOR_ZONA_MEDIA : COLOR_ZONA);
+  zonaObj.material.opacity = pct < 70 ? 0.6 : 0.35;
+  $('lblZona').textContent = !centroOk ? 'El centro de la zona está fuera del alcance del brazo: no se puede usar.'
+    : `Zona: ${pct} % alcanzable${pct < 40 ? ' · la partícula se va a trabar seguido: achícala o acércala' : pct < 70 ? ' · la partícula solo usa la parte alcanzable' : ''}.`;
+  $('lblZona').className = 'nota' + (!centroOk || pct < 40 ? ' mal' : '');
+}
+
+// ---- guardar la zona y la duracion en el navegador ----
+function guardarZona() {
+  const z = leerZona();
+  localStorage.setItem(CONFIG.guardado.particula, JSON.stringify({ centro: z.centro, semiejes: z.semiejes, duracion: +$('partDur').value }));
+}
+function ponerZona(centro, semiejes) {
+  ['partCx', 'partCy', 'partCz'].forEach((id, i) => { $(id).value = centro[i]; });
+  ['partEx', 'partEy', 'partEz'].forEach((id, i) => { $(id).value = semiejes[i]; });
 }
 
 // ---------------- simulacion en vivo (sin robot): la reproduce «▶ Simular» ----------------
@@ -340,10 +416,19 @@ function iniciar() {
 
 export function iniciarParticula() {
   const P = CONFIG.particula;
-  ['partCx', 'partCy', 'partCz'].forEach((id, i) => { $(id).value = P.centro[i]; });
-  ['partEx', 'partEy', 'partEz'].forEach((id, i) => { $(id).value = P.semiejes[i]; });
-  $('partDur').value = P.duracion;
+  // zona y duracion: las guardadas en el navegador, o las de config.js
+  let g = null;
+  try { g = JSON.parse(localStorage.getItem(CONFIG.guardado.particula)); } catch {}
+  ponerZona(g?.centro || P.centro, g?.semiejes || P.semiejes);
+  $('partDur').value = g?.duracion ?? P.duracion;
+  ['partEx', 'partEy', 'partEz'].forEach(id => { $(id).min = P.semiejeMin; $(id).max = P.semiejeMax; });
   ['partCx', 'partCy', 'partCz', 'partEx', 'partEy', 'partEz'].forEach(id => $(id).addEventListener('input', mostrarZona));
+  ['partCx', 'partCy', 'partCz', 'partEx', 'partEy', 'partEz', 'partDur'].forEach(id => $(id).addEventListener('change', guardarZona));
+  $('btnZonaMover').addEventListener('click', () => cambiarModoArrastre('translate'));
+  $('btnZonaTam').addEventListener('click', () => cambiarModoArrastre('scale'));
+  $('btnZonaDef').addEventListener('click', () => { ponerZona(P.centro, P.semiejes); guardarZona(); mostrarZona(); });
+  cambiarModoArrastre('translate');
+  setInterval(actualizarArrastre, 300);   // las flechas se ocultan mientras simula o el robot trabaja
   $('chkPartZona').addEventListener('change', mostrarZona);
   $('btnPartGuardar').addEventListener('click', guardarUltimo);
   mostrarUltimo(true);
