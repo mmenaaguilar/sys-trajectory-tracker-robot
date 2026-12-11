@@ -153,6 +153,8 @@ export function alMostrarConfig() {
 
 export function iniciarSimulacion() {
   const rep = E.rep;
+  // las graficas necesitan la tarjeta abierta para medir su ancho (ui/tarjetas.js)
+  document.addEventListener('tarjeta:abierta', e => { if (e.detail === 'analisis') alMostrarConfig(); });
   $('btnPlay').onclick = () => rep.activa ? pausa() : play();
   $('tiempo').oninput = () => { pausa(); rep.i = +$('tiempo').value; mostrarCuadro(rep.i); actualizarTiempo(); };
   $('selVelRep').onchange = () => { rep.vel = +$('selVelRep').value; };

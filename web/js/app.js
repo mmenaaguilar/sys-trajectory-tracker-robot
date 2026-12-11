@@ -22,6 +22,7 @@ import { iniciarParticula } from './ui/particula-ui.js';   // modulo independien
 import { iniciarJoystick } from './ui/joystick-ui.js';     // modulo independiente: modo Joystick (solo escucha)
 import { iniciarModos } from './ui/modos.js';
 import { iniciarPestanas } from './ui/pestanas.js';
+import { iniciarTarjetas } from './ui/tarjetas.js';
 
 // escena 3D y robot
 E.escena = new Escena($('tres'));
@@ -40,6 +41,7 @@ iniciarRegistro();
 iniciarParticula();
 iniciarJoystick();
 iniciarModos();   // el selector de modo de la barra, con los modos que se registraron
+iniciarTarjetas(); // tarjetas plegables y ayudas (i) del panel derecho
 
 // ---------------- teclado ----------------
 window.addEventListener('keydown', e => {

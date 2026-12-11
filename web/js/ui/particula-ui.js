@@ -414,7 +414,7 @@ async function enVivo(zona, reanudando = false) {
 // vista 3D deja de mostrar los trazos del programa, el cursor y la postura fantasma; al salir, todo vuelve
 function vistaModo(on) {
   const esc = E.escena;
-  document.querySelector('#pestanas button[data-p="crear"]').textContent = on ? 'Partícula' : 'Crear';
+  document.querySelector('#pestanas button[data-p="crear"] .tx').textContent = on ? 'Partícula' : 'Crear';
   esc.capaTray.visible = !on;
   esc.cursor.visible = !on;
   esc.tc.getHelper().visible = !on;
@@ -449,6 +449,7 @@ export function iniciarParticula() {
   $('partDur').value = g?.duracion ?? P.duracion;
   TAM.forEach(id => { $(id).min = 2 * P.semiejeMin; $(id).max = 2 * P.semiejeMax; $(id).addEventListener('change', ajustarTamano); });
   $('lblTamRango').textContent = `de ${2 * P.semiejeMin} a ${2 * P.semiejeMax} mm por eje`;
+  TAM.forEach(id => { $(id).title = `Medida total de la zona en este eje: ${$('lblTamRango').textContent}`; });
   ['partCx', 'partCy', 'partCz', 'partEx', 'partEy', 'partEz'].forEach(id => $(id).addEventListener('input', mostrarZona));
   ['partCx', 'partCy', 'partCz', 'partEx', 'partEy', 'partEz', 'partDur'].forEach(id => $(id).addEventListener('change', guardarZona));
   $('btnZonaMover').addEventListener('click', () => cambiarModoArrastre('translate'));
@@ -470,5 +471,5 @@ export function iniciarParticula() {
     simVivo: { empezar: empezarSim, asegurar: asegurarSim, estado: estadoSim },   // en vivo, como con el robot
     alCambiar: on => { vistaModo(on); if (on) pestana('crear'); mostrarZona(); },
   });
-  estado('Sin robot: «▶ Simular» (abajo) la simula en vivo. Con el robot conectado: ▶ (arriba) deambula en vivo. Cada inicio es un recorrido nuevo.');
+  estado('');   // las instrucciones estan en el (i) del titulo
 }

@@ -66,103 +66,110 @@
 
   <aside>
     <nav id="pestanas">
-      <button data-p="programa" class="activa">Programa</button>
-      <button data-p="crear">Crear</button>
-      <button data-p="config">Configuración</button>
-      <button data-p="registro">Registro</button>
+      <button data-p="programa" class="activa"><svg viewBox="0 0 24 24"><path d="M4 18c3-8 6 0 9-6s5-5 7-2"/></svg><span class="tx">Programa</span></button>
+      <button data-p="crear"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tx">Crear</span></button>
+      <button data-p="config"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span class="tx">Configuración</span></button>
+      <button data-p="registro"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg><span class="tx">Registro</span></button>
     </nav>
+
+    <!-- Cada seccion es una tarjeta plegable (ui/tarjetas.js): <section class="tarjeta" data-t="id">, con su
+         cabecera (titulo, (i) con la ayuda en data-ayuda, resumen cuando esta plegada) y su contenido. -->
 
     <!-- PROGRAMA -->
     <div class="panel activa" id="p-programa">
       <div class="resumen" id="resumen"></div>
-      <h3>Cursor <small>arrastra las flechas en la vista 3D o escribe la posición</small></h3>
-      <div class="fila xyz">
-        <label>x <input type="number" id="cx" step="1"></label>
-        <label>y <input type="number" id="cy" step="1"></label>
-        <label>z <input type="number" id="cz" step="1"></label>
-        <span id="cursorOk" class="chip"></span>
-      </div>
-      <div class="fila">
-        <button id="btnAgregarPunto" class="primario">+ Punto al trazo</button>
-        <button id="btnNuevoTrazo">+ Trazo nuevo aquí</button>
-      </div>
-      <h3>Trazos <small>el primer punto se alcanza sin dibujar; el resto se traza</small></h3>
-      <div id="listaTrazos"></div>
-      <div id="detalleTrazo"></div>
-      <div class="fila">
-        <button id="btnDeshacer" title="Ctrl+Z">Deshacer</button>
-        <button id="btnNuevo">Programa nuevo</button>
-        <button id="btnAbrir">Abrir…</button>
-        <button id="btnGuardar">Guardar…</button>
-        <input type="file" id="fileAbrir" accept=".json" hidden>
-      </div>
+      <section class="tarjeta" data-t="cursor">
+        <header class="cab"><h3>Cursor</h3><button class="info" data-ayuda="Arrastra las flechas en la vista 3D o escribe la posición. «+ Punto al trazo» lo suma al trazo seleccionado; «+ Trazo nuevo aquí» empieza otro trazo en esa posición.">i</button><span class="flecha">▾</span></header>
+        <div class="cont">
+          <div class="f"><span class="et">Posición (mm)</span>
+            <div class="c3"><label class="campo"><i>x</i><input type="number" id="cx" step="1"></label><label class="campo"><i>y</i><input type="number" id="cy" step="1"></label><label class="campo"><i>z</i><input type="number" id="cz" step="1"></label></div></div>
+          <div class="f"><span class="et"></span><span><span id="cursorOk" class="chip"></span></span></div>
+          <div class="acc"><button id="btnNuevoTrazo">+ Trazo nuevo aquí</button><button id="btnAgregarPunto" class="primario">+ Punto al trazo</button></div>
+        </div>
+      </section>
+      <section class="tarjeta" data-t="trazos">
+        <header class="cab"><h3>Trazos</h3><button class="info" data-ayuda="El primer punto de cada trazo se alcanza sin dibujar (LED apagado); el resto se traza con el LED encendido. Clic en un trazo para seleccionarlo y ver sus puntos.">i</button>
+          <span class="herr">
+            <button id="btnDeshacer" title="Deshacer (Ctrl+Z)" aria-label="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+            <button id="btnNuevo" title="Programa nuevo" aria-label="Programa nuevo"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg></button>
+            <button id="btnAbrir" title="Abrir…" aria-label="Abrir"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg></button>
+            <button id="btnGuardar" title="Guardar…" aria-label="Guardar"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
+          </span><span class="flecha">▾</span></header>
+        <div class="cont">
+          <div id="listaTrazos"></div>
+          <div id="detalleTrazo"></div>
+          <input type="file" id="fileAbrir" accept=".json" hidden>
+        </div>
+      </section>
     </div>
 
     <!-- CREAR -->
     <div class="panel" id="p-crear">
       <!-- modo Programa: herramientas para crear trazos -->
       <div id="secCrearTrazos">
-      <h3>Plano de trabajo</h3>
-      <div class="fila">
-        <label>Plano <select id="plano"><option value="vertical">Vertical (frente al robot)</option><option value="horizontal">Horizontal</option></select></label>
-      </div>
-      <div class="fila xyz">
-        <label>centro x <input type="number" id="pcx" value="130"></label>
-        <label>y <input type="number" id="pcy" value="0"></label>
-        <label>z <input type="number" id="pcz" value="130"></label>
-      </div>
-      <p class="nota">El rectángulo amarillo de la vista 3D es el plano. En vertical, la figura se lee de frente, como la ve el público (y la cámara del <i>light painting</i>).</p>
-
-      <h3>Figura</h3>
-      <div class="fila">
-        <label>Tipo <select id="figTipo"></select></label>
-        <label>Tamaño <input type="number" id="figTam" value="70" min="10" max="200"> mm</label>
-        <label>Vueltas <input type="number" id="figVueltas" value="1" min="1" max="10"></label>
-      </div>
-      <button id="btnFigura" class="primario">+ Agregar figura</button>
-
-      <h3>Dibujar a mano</h3>
-      <p class="nota">Dibuja con el mouse sobre el plano; la zona sombreada es la que el brazo alcanza.</p>
-      <button id="btnDibujar" class="primario">Abrir lienzo</button>
-
-      <h3>Logo o texto (SVG)</h3>
-      <div class="fila">
-        <label>Ancho <input type="number" id="svgAncho" value="80" min="10" max="200"> mm</label>
-        <button id="btnSVG">Elegir SVG…</button>
-        <input type="file" id="fileSVG" accept=".svg" hidden>
-      </div>
-      <p class="nota">Los textos deben estar convertidos a trazado (en Inkscape: Trayecto › Objeto a trayecto).</p>
-
-      <h3>Seguir el borde de una pieza</h3>
-      <div class="fila">
-        <label>Pieza <select id="piezaSel"><option value="ejemplo">Marco de parabrisas (ejemplo)</option><option value="archivo">Otro STL…</option></select></label>
-        <input type="file" id="fileSTL" accept=".stl" hidden>
-      </div>
-      <div class="fila xyz">
-        <label>x <input type="number" id="pzx" value="145"></label>
-        <label>y <input type="number" id="pzy" value="0"></label>
-        <label>giro <input type="number" id="pzr" value="90"> °</label>
-      </div>
-      <div class="fila">
-        <label>Altura sobre la pieza <input type="number" id="pzh" value="10" min="3" max="60"> mm</label>
-        <label>Recorrido <select id="pzModo"><option value="centro">Centro del borde</option><option value="exterior">Contorno exterior</option><option value="interior">Contorno interior</option></select></label>
-      </div>
-      <button id="btnPieza" class="primario">+ Agregar recorrido del borde</button>
-      <p class="nota">Como en una celda de pegamento o sellado: la trayectoria sale del modelo CAD de la pieza. La pieza real debe quedar en la misma posición (x, y = centro de la pieza medido desde el eje de la base).</p>
+      <section class="tarjeta" data-t="plano">
+        <header class="cab"><h3>Plano de trabajo</h3><button class="info" data-ayuda="El rectángulo amarillo de la vista 3D es el plano. En vertical, la figura se lee de frente, como la ve el público (y la cámara del light painting).">i</button><span class="flecha">▾</span></header>
+        <div class="cont">
+          <div class="f"><span class="et">Plano</span><select id="plano"><option value="vertical">Vertical (frente al robot)</option><option value="horizontal">Horizontal</option></select></div>
+          <div class="f"><span class="et">Centro (mm)</span>
+            <div class="c3"><label class="campo"><i>x</i><input type="number" id="pcx" value="130"></label><label class="campo"><i>y</i><input type="number" id="pcy" value="0"></label><label class="campo"><i>z</i><input type="number" id="pcz" value="130"></label></div></div>
+        </div>
+      </section>
+      <section class="tarjeta" data-t="figura">
+        <header class="cab"><h3>Figura</h3><button class="info" data-ayuda="Se agrega como un trazo nuevo, centrada en el plano de trabajo.">i</button><span class="flecha">▾</span></header>
+        <div class="cont">
+          <div class="f"><span class="et">Tipo</span><select id="figTipo"></select></div>
+          <div class="f"><span class="et">Medidas</span>
+            <div class="c2"><label class="campo"><i>tamaño</i><input type="number" id="figTam" value="70" min="10" max="200"><em>mm</em></label><label class="campo"><i>vueltas</i><input type="number" id="figVueltas" value="1" min="1" max="10"></label></div></div>
+          <div class="acc"><button id="btnFigura" class="primario">+ Agregar figura</button></div>
+        </div>
+      </section>
+      <section class="tarjeta" data-t="dibujo" data-cerrada>
+        <header class="cab"><h3>Dibujar a mano</h3><button class="info" data-ayuda="Dibuja con el mouse sobre el plano; la zona sombreada es la que el brazo alcanza.">i</button><span class="flecha">▾</span></header>
+        <div class="cont"><div class="acc"><button id="btnDibujar" class="primario">Abrir lienzo</button></div></div>
+      </section>
+      <section class="tarjeta" data-t="svg" data-cerrada>
+        <header class="cab"><h3>Logo o texto (SVG)</h3><button class="info" data-ayuda="Los textos deben estar convertidos a trazado (en Inkscape: Trayecto › Objeto a trayecto).">i</button><span class="flecha">▾</span></header>
+        <div class="cont">
+          <div class="f"><span class="et">Ancho</span><label class="campo corto"><input type="number" id="svgAncho" value="80" min="10" max="200"><em>mm</em></label></div>
+          <input type="file" id="fileSVG" accept=".svg" hidden>
+          <div class="acc"><button id="btnSVG" class="primario">Elegir SVG…</button></div>
+        </div>
+      </section>
+      <section class="tarjeta" data-t="pieza" data-cerrada>
+        <header class="cab"><h3>Seguir el borde de una pieza</h3><button class="info" data-ayuda="Como en una celda de pegamento o sellado: la trayectoria sale del modelo CAD de la pieza. La pieza real debe quedar en la misma posición (x, y = centro de la pieza medido desde el eje de la base).">i</button><span class="flecha">▾</span></header>
+        <div class="cont">
+          <div class="f"><span class="et">Pieza</span><select id="piezaSel"><option value="ejemplo">Marco de parabrisas (ejemplo)</option><option value="archivo">Otro STL…</option></select></div>
+          <input type="file" id="fileSTL" accept=".stl" hidden>
+          <div class="f"><span class="et">Posición</span>
+            <div class="c3"><label class="campo"><i>x</i><input type="number" id="pzx" value="145"></label><label class="campo"><i>y</i><input type="number" id="pzy" value="0"></label><label class="campo"><i>giro</i><input type="number" id="pzr" value="90"><em>°</em></label></div></div>
+          <div class="f"><span class="et">Altura</span><label class="campo corto"><input type="number" id="pzh" value="10" min="3" max="60"><em>mm sobre la pieza</em></label></div>
+          <div class="f"><span class="et">Recorrido</span><select id="pzModo"><option value="centro">Centro del borde</option><option value="exterior">Contorno exterior</option><option value="interior">Contorno interior</option></select></div>
+          <div class="acc"><button id="btnPieza" class="primario">+ Agregar recorrido del borde</button></div>
+        </div>
+      </section>
       </div>
 
       <!-- modo Joystick: la web solo escucha a la consola fisica y graba el recorrido (modulo independiente: js/ui/joystick-ui.js) -->
       <div id="secJoystick">
-      <h3>Joystick <button id="btnJoyAyuda" class="ayuda" title="Cómo usar el modo Joystick" aria-label="Cómo usar el modo Joystick">i</button></h3>
-      <p class="nota" id="lblJoyEstado"></p>
-      <div class="fila">
-        <button id="btnJoyGrabar" class="primario" title="Graba el recorrido que hace la punta con el joystick">● Grabar</button>
-        <button id="btnJoyDetener" title="Termina la grabación">■ Detener</button>
-        <span class="nota" id="lblJoyGrab" style="margin:0"></span>
-      </div>
-      <h3>Recorridos guardados <small id="lblJoyGuardadosN"></small></h3>
-      <div id="listaJoyGuardados"></div>
-      <p class="nota" id="notaJoyGuardados"></p>
+      <section class="tarjeta" data-t="joystick">
+        <header class="cab"><h3>Joystick</h3><button id="btnJoyAyuda" class="info" title="Cómo usar el modo Joystick" aria-label="Cómo usar el modo Joystick">i</button><span class="flecha">▾</span></header>
+        <div class="cont">
+          <p class="nota" id="lblJoyEstado"></p>
+          <div class="acc izq">
+            <button id="btnJoyGrabar" class="primario" title="Graba el recorrido que hace la punta con el joystick">● Grabar</button>
+            <button id="btnJoyDetener" title="Termina la grabación">■ Detener</button>
+            <span class="nota" id="lblJoyGrab"></span>
+          </div>
+        </div>
+      </section>
+      <section class="tarjeta" data-t="joyGuardados">
+        <header class="cab"><h3>Recorridos guardados <small id="lblJoyGuardadosN"></small></h3><span class="flecha">▾</span></header>
+        <div class="cont">
+          <div id="listaJoyGuardados"></div>
+          <p class="nota" id="notaJoyGuardados"></p>
+        </div>
+      </section>
       <!-- pie fijo al fondo del panel: lo ultimo que se grabo y guardarlo -->
       <div id="pieJoy" class="pie-modo">
         <span id="joyUltimo" class="nota"></span>
@@ -172,36 +179,30 @@
 
       <!-- modo Partícula libre: sus ajustes (modulo independiente: js/ui/particula-ui.js). Se inicia y se frena con la barra de arriba -->
       <div id="secParticula">
-      <h3>Partícula libre <button id="btnPartAyuda" class="ayuda" title="Cómo usar la partícula libre" aria-label="Cómo usar la partícula libre">i</button></h3>
-      <div class="fila">
-        <label>Duración <input type="number" id="partDur" min="0" max="3600" step="5"> s</label>
-      </div>
-      <div class="fila xyz zona-fila" id="filaZonaPos">
-        <span class="zona-tit">Posición (centro, mm)</span>
-        <label>x <input type="number" id="partCx" step="5"></label>
-        <label>y <input type="number" id="partCy" step="5"></label>
-        <label>z <input type="number" id="partCz" step="5"></label>
-      </div>
-      <div class="fila xyz zona-fila" id="filaZonaTam">
-        <span class="zona-tit">Tamaño (mm) <small id="lblTamRango"></small></span>
-        <label>x <input type="number" id="partEx" step="5"></label>
-        <label>y <input type="number" id="partEy" step="5"></label>
-        <label>z <input type="number" id="partEz" step="5"></label>
-      </div>
-      <p class="nota" id="lblTamAjuste" hidden></p>
-      <div class="fila">
-        <label><input type="checkbox" id="chkPartZona" checked> Mostrar zona en 3D</label>
-      </div>
-      <div class="fila">
-        <span class="nota" style="margin:0">Arrastrar la zona en 3D:</span>
-        <button id="btnZonaMover" title="Las flechas de la zona mueven su centro">Mover</button>
-        <button id="btnZonaTam" title="Las flechas de la zona la agrandan o achican en cada eje">Tamaño</button>
-        <button id="btnZonaDef" title="Vuelve a la zona de config.js">Zona por defecto</button>
-      </div>
-      <p class="nota" id="lblZona"></p>
-      <h3>Recorridos guardados <small id="lblGuardadosN"></small></h3>
-      <div id="listaPartGuardados"></div>
-      <p class="nota" id="notaPartGuardados">Para ejecutarlos o editarlos: modo Programa.</p>
+      <section class="tarjeta" data-t="particula">
+        <header class="cab"><h3>Partícula libre</h3><button id="btnPartAyuda" class="info" title="Cómo usar la partícula libre" aria-label="Cómo usar la partícula libre">i</button><span class="flecha">▾</span></header>
+        <div class="cont">
+          <div class="f"><span class="et">Duración</span><label class="campo corto"><input type="number" id="partDur" min="0" max="3600" step="5"><em>s</em></label></div>
+          <div class="f" id="filaZonaPos"><span class="et">Posición (mm)</span>
+            <div class="c3"><label class="campo"><i>x</i><input type="number" id="partCx" step="5"></label><label class="campo"><i>y</i><input type="number" id="partCy" step="5"></label><label class="campo"><i>z</i><input type="number" id="partCz" step="5"></label></div></div>
+          <div class="f" id="filaZonaTam"><span class="et">Tamaño (mm)<small id="lblTamRango" hidden></small></span>
+            <div class="c3"><label class="campo"><i>x</i><input type="number" id="partEx" step="5"></label><label class="campo"><i>y</i><input type="number" id="partEy" step="5"></label><label class="campo"><i>z</i><input type="number" id="partEz" step="5"></label></div></div>
+          <p class="nota" id="lblTamAjuste" hidden></p>
+          <div class="f"><span class="et">Zona en 3D</span>
+            <span class="acc izq"><label class="chk"><input type="checkbox" id="chkPartZona" checked> Mostrar</label>
+            <button id="btnZonaMover" title="Las flechas de la zona mueven su centro">Mover</button>
+            <button id="btnZonaTam" title="Las flechas de la zona la agrandan o achican en cada eje">Tamaño</button></span></div>
+          <div class="f"><span class="et"></span><p class="nota" id="lblZona"></p></div>
+          <div class="acc"><button id="btnZonaDef" title="Vuelve a la zona de config.js">Zona por defecto</button></div>
+        </div>
+      </section>
+      <section class="tarjeta" data-t="partGuardados">
+        <header class="cab"><h3>Recorridos guardados <small id="lblGuardadosN"></small></h3><span class="flecha">▾</span></header>
+        <div class="cont">
+          <div id="listaPartGuardados"></div>
+          <p class="nota" id="notaPartGuardados">Para ejecutarlos o editarlos: modo Programa.</p>
+        </div>
+      </section>
       <!-- pie fijo al fondo del panel: lo ultimo que hizo la particula (simulacion o robot) y guardarlo -->
       <div id="piePart">
         <span id="partUltimo" class="nota"></span>
@@ -214,49 +215,46 @@
     <!-- CONFIGURACION: movimiento, servos, memoria del robot, modelo y analisis de la simulacion -->
     <div class="panel" id="p-config">
       <div id="infoRobot" class="resumen"></div>
-      <h3>Movimiento <small>se usa al ejecutar en el robot y en la simulación</small></h3>
-      <div class="fila">
-        <label>Velocidad de la punta <input type="range" id="vel"> <b id="lblVel"></b> mm/s</label>
-      </div>
-      <div class="fila">
-        <label title="0 = recorrido continuo. Con pausa, el robot frena en cada punto del trazo, espera y sigue en recta al siguiente">Pausa en cada punto <input type="range" id="rngPausa"> <b id="lblPausa"></b></label>
-      </div>
-      <p class="nota">La pausa solo se aplica en el robot; la simulación no la cuenta en el tiempo total.</p>
-      <h3>Ajuste de los servos <small>se manda al robot al conectar</small></h3>
-      <div class="fila">
-        <label title="Vibración mínima mientras se mueve, para que los servos no se traben (pega y salta)">Vibración <input type="range" id="rngVib"> <b id="lblVib"></b>°</label>
-      </div>
-      <div class="fila">
-        <label title="Pide grados de más contra el peso, para que el brazo no ceda">Compensación del peso <input type="range" id="rngComp"> <b id="lblComp"></b></label>
-      </div>
-      <div class="fila">
-        <button id="btnAjusteDef">Valores probados</button>
-      </div>
-      <p class="nota"><b>Vibración</b> (<code>vib</code>): si la recta sale en zigzag, súbela; si la punta tiembla mucho, bájala. <b>Compensación</b> (<code>comp</code>): si la recta se dobla hacia abajo, súbela de a 5. Se guarda en este navegador.</p>
-      <h3>Consola física <small>puntos guardados en el robot (EEPROM)</small></h3>
-      <div id="listaConsola" class="nota"></div>
-      <div class="fila">
-        <button id="btnLeerConsola">Leer puntos</button>
-        <button id="btnConsolaATrazo">Pasar a un trazo</button>
-        <button id="btnTrazoAConsola">Guardar trazo en el robot</button>
-      </div>
-      <div class="fila">
-        <button id="btnRepro">▶ Reproducir (como el botón)</button>
-        <button id="btnBorrarConsola">Borrar puntos</button>
-      </div>
-      <h3>Largo de la punta (L3) <small>modelo de la simulación</small></h3>
-      <div class="fila">
-        <label>L3 <input type="number" id="l3" step="0.1"> mm</label>
-      </div>
-      <p class="nota">Del eje del servo de la muñeca a la punta (o al LED). Solo cambia el gemelo 3D y la simulación: el robot usa <code>L3_PUNTA</code> del firmware, que se lee al conectar.</p>
-
-      <h3>Análisis de la simulación</h3>
-      <div id="resSim" class="resumen"></div>
-      <h3>Ángulos de los servos</h3>
-      <div id="grafAng" class="graf"></div>
-      <h3>Torque en cada junta <small>modelo del informe de dinámica</small></h3>
-      <div id="grafTau" class="graf"></div>
-      <div id="tablaTau"></div>
+      <section class="tarjeta" data-t="movimiento">
+        <header class="cab"><h3>Movimiento</h3><button class="info" data-ayuda="Se usa al ejecutar en el robot y en la simulación. Con pausa, el robot frena en cada punto del trazo, espera y sigue en recta al siguiente; la pausa solo se aplica en el robot (la simulación no la cuenta en el tiempo total).">i</button><span class="flecha">▾</span></header>
+        <div class="cont">
+          <div class="f"><span class="et">Velocidad</span><div class="desl"><input type="range" id="vel"><b><span id="lblVel"></span> mm/s</b></div></div>
+          <div class="f"><span class="et">Pausa por punto</span><div class="desl"><input type="range" id="rngPausa"><b id="lblPausa"></b></div></div>
+        </div>
+      </section>
+      <section class="tarjeta" data-t="servos">
+        <header class="cab"><h3>Ajuste de los servos</h3><button class="info" data-ayuda="Se manda al robot al conectar y se guarda en este navegador. Vibración (vib): una vibración mínima mientras se mueve, para que los servos no se traben; si la recta sale en zigzag, súbela; si la punta tiembla mucho, bájala. Compensación (comp): grados de más contra el peso; si la recta se dobla hacia abajo, súbela de a 5.">i</button><span class="flecha">▾</span></header>
+        <div class="cont">
+          <div class="f"><span class="et">Vibración</span><div class="desl"><input type="range" id="rngVib"><b><span id="lblVib"></span>°</b></div></div>
+          <div class="f"><span class="et">Compensación</span><div class="desl"><input type="range" id="rngComp"><b id="lblComp"></b></div></div>
+          <div class="acc"><button id="btnAjusteDef">Valores probados</button></div>
+        </div>
+      </section>
+      <section class="tarjeta" data-t="consola" data-cerrada>
+        <header class="cab"><h3>Consola física</h3><button class="info" data-ayuda="Puntos guardados en la memoria del robot (EEPROM), con el botón GUARDAR de la consola o con «Guardar trazo en el robot». El botón REPRODUCIR de la consola los recorre sin PC.">i</button><span class="resum" data-resumen="consola"></span><span class="flecha">▾</span></header>
+        <div class="cont">
+          <div id="listaConsola" class="nota"></div>
+          <div class="acc"><button id="btnLeerConsola">Leer puntos</button><button id="btnConsolaATrazo">Pasar a un trazo</button><button id="btnTrazoAConsola">Guardar trazo en el robot</button></div>
+          <div class="acc"><button id="btnBorrarConsola">Borrar puntos</button><button id="btnRepro" class="primario">▶ Reproducir</button></div>
+        </div>
+      </section>
+      <section class="tarjeta" data-t="l3" data-cerrada>
+        <header class="cab"><h3>Largo de la punta (L3)</h3><button class="info" data-ayuda="Del eje del servo de la muñeca a la punta (o al LED). Solo cambia el gemelo 3D y la simulación: el robot usa L3_PUNTA del firmware, que se lee al conectar.">i</button><span class="resum" data-resumen="l3"></span><span class="flecha">▾</span></header>
+        <div class="cont">
+          <div class="f"><span class="et">L3</span><label class="campo corto"><input type="number" id="l3" step="0.1"><em>mm</em></label></div>
+        </div>
+      </section>
+      <section class="tarjeta" data-t="analisis" data-cerrada>
+        <header class="cab"><h3>Análisis de la simulación</h3><button class="info" data-ayuda="Resumen del programa, ángulos de los servos y torque en cada junta (modelo del informe de dinámica), comparado con lo que da el SG90.">i</button><span class="resum" data-resumen="analisis"></span><span class="flecha">▾</span></header>
+        <div class="cont">
+          <div id="resSim" class="resumen"></div>
+          <h4>Ángulos de los servos</h4>
+          <div id="grafAng" class="graf"></div>
+          <h4>Torque en cada junta</h4>
+          <div id="grafTau" class="graf"></div>
+          <div id="tablaTau"></div>
+        </div>
+      </section>
     </div>
 
     <!-- REGISTRO -->

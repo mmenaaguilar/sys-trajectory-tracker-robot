@@ -141,7 +141,7 @@ function dibujarLinea() {
 // en este modo no se ven los trazos del programa ni el cursor (como en Partícula libre)
 function vistaModo(on) {
   const esc = E.escena;
-  document.querySelector('#pestanas button[data-p="crear"]').textContent = on ? 'Joystick' : 'Crear';
+  document.querySelector('#pestanas button[data-p="crear"] .tx').textContent = on ? 'Joystick' : 'Crear';
   esc.capaTray.visible = !on;
   esc.cursor.visible = !on;
   esc.tc.getHelper().visible = !on;
