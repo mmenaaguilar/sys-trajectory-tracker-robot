@@ -43,6 +43,13 @@ export function simActiva() {
   const m = E.modos[E.modo];
   return m?.simulacion ? m.simulacion() : E.sim;
 }
+// Un modo puede tener una simulacion EN VIVO (simVivo): no existe completa de antemano, se va generando
+// mientras se reproduce, igual que con el robot. Entonces la barra de tiempo solo muestra el avance (no se
+// puede adelantar) y cada «▶ Simular» desde el principio es un recorrido nuevo.
+//   simVivo.empezar()     recorrido nuevo
+//   simVivo.asegurar(i)   generar lo necesario para poder mostrar el cuadro i (con margen)
+//   simVivo.estado(i)     { texto, frac } para la barra de tiempo
+const simVivo = () => E.modos[E.modo]?.simVivo || null;
 // al cambiar de modo o de simulacion: el reproductor vuelve al principio de la simulacion activa
 export function refrescarReproductor() {
   pausa();
@@ -50,10 +57,18 @@ export function refrescarReproductor() {
   E.escena.limpiarEstelas();
   const s = simActiva();
   $('tiempo').max = Math.max(1, (s ? s.frames.length : 1) - 1);
+  $('tiempo').disabled = !!simVivo();   // en vivo no se adelanta: la barra solo muestra el avance
   actualizarTiempo();
   if (!E.robot?.conectado) mostrarCuadro(0);   // con robot el gemelo sigue al robot real
 }
 function actualizarTiempo() {
+  const vivo = simVivo();
+  if (vivo) {
+    const e = vivo.estado(E.rep.i);
+    $('tiempo').max = 1000; $('tiempo').value = Math.round(1000 * e.frac);
+    $('lblTiempo').textContent = e.texto;
+    return;
+  }
   const sim = simActiva(), n = sim ? sim.frames.length : 0;
   $('tiempo').value = E.rep.i;
   $('lblTiempo').textContent = `${(E.rep.i * PSIM.DT).toFixed(1)} / ${(n * PSIM.DT).toFixed(1)} s`;
@@ -66,7 +81,13 @@ function mostrarCuadro(i) {
   E.escena.setLed(f.led);
 }
 export function play() {
-  const rep = E.rep, sim = simActiva(), escena = E.escena;
+  const rep = E.rep, escena = E.escena, vivo = simVivo();
+  // en vivo: desde el principio (o al terminar) se empieza un recorrido nuevo; si estaba en pausa, sigue
+  if (vivo) {
+    const s = simActiva();
+    if (!s || rep.i === 0 || rep.i >= s.frames.length - 1) { rep.i = 0; if (!vivo.empezar()) return; }
+  }
+  const sim = simActiva();
   if (sim === E.sim ? (!sim || !E.prog.trazos.length) : (!sim || sim.frames.length < 2)) {
     aviso(sim === E.sim ? 'El programa está vacío.' : 'No hay nada para simular en este modo.', true); return;
   }
@@ -84,9 +105,11 @@ export function pausa() {
   $('btnPlay').textContent = '▶ Simular';
 }
 function paso(ahora) {
-  const rep = E.rep, sim = simActiva();
+  const rep = E.rep;
   if (!rep.activa) return;
   const avanzar = Math.floor((ahora - rep.ultimo) / 1000 * rep.vel / PSIM.DT);
+  simVivo()?.asegurar(rep.i + Math.max(avanzar, 1));   // en vivo: genera lo que falta antes de mostrarlo
+  const sim = simActiva();
   if (avanzar > 0) {
     rep.ultimo += avanzar * PSIM.DT * 1000 / rep.vel;
     for (let k = 0; k < avanzar && rep.i < sim.frames.length - 1; k++) {

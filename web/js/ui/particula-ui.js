@@ -1,7 +1,7 @@
 // Modo «Partícula libre». Modulo independiente: se registra como modo en el selector de la barra
 // superior (ui/modos.js) y usa el enganche generico de reanudar (E.reanudar con seguir()); no cambia nada
 // de lo demas. Con robot se maneja con la barra de arriba: ▶ inicia, ⏸ frena, ▶ reanuda, ■ PARO.
-// Sin robot: «▶ Simular» (abajo) reproduce una particula simulada con el simulador del firmware.
+// Sin robot: «▶ Simular» (abajo) la simula EN VIVO, igual que con el robot (ver abajo).
 // Sus ajustes estan en la pestaña Crear (seccion #secParticula, visible solo en este modo).
 // Para quitarlo: borrar este archivo, nucleo/particula.js, robot/tray-vivo.js, su bloque en index.html,
 // CONFIG.particula y sus dos lineas en app.js.
@@ -11,9 +11,12 @@
 //   - Frenar (⏸ de la barra) o PARO: el trazo se recorta a lo que el brazo recorrio de verdad
 //     y el ▶ de la barra ofrece reanudar: sigue deambulando desde donde quedo y agrega al mismo trazo.
 //   - Duracion cumplida: termina; no queda nada para reanudar.
-// Simulacion (sin robot): una particula de prueba (duracion del panel, o 30 s si es 0) recorrida por el
-// simulador del firmware; la reproduce «▶ Simular». Se regenera al cambiar zona, duracion o velocidad, o con
-// «Nueva simulación», y se puede guardar como trazo.
+// Simulacion (sin robot), EN VIVO como con el robot: no hay recorrido hecho de antemano. Mientras «▶ Simular»
+// avanza, se van inventando los puntos que hacen falta (unos segundos por delante, como la cola del Arduino) y
+// se pasan por el simulador del firmware. La barra de tiempo solo muestra el avance (no se puede adelantar).
+// Misma duracion que en vivo: al cumplirse deja de inventar puntos, recorre los que ya tenia y vuelve a home;
+// con duracion 0 sigue hasta pausarla. Pausa y ▶ siguen el mismo recorrido; empezar de nuevo = recorrido
+// nuevo. «Guardar simulación como trazo» guarda lo recorrido hasta ese momento.
 import * as THREE from 'three';
 import * as kin from '../nucleo/kin.js';
 import { crearParticula, siguiente, enZona } from '../nucleo/particula.js';
@@ -26,7 +29,7 @@ import { tarea, actualizarConexion } from './conexion.js';
 import { cambio, despuesDeCambio } from './programa.js';
 import { registrarModo } from './modos.js';
 import { pestana } from './pestanas.js';
-import { refrescarReproductor, pausa } from './simulacion.js';
+import { pausa } from './simulacion.js';
 
 // ===== PARAMETROS DE ESTE ARCHIVO =====
 const TAG_ZONA = 'particulaZona';   // capa de la escena 3D
@@ -40,7 +43,7 @@ const MISMO = 0.5;           // mm: dos puntos mas cerca que esto son el mismo
 
 let corriendo = false, detener = false, t0 = 0, nPuntos = 0, reloj = null, durRun = 0;
 let ses = null;      // particula frenada que se puede reanudar: { zona, st, tz, x, restante }
-let simPart = null, ptsSim = null;   // simulacion de la particula (sin robot) y sus puntos
+let viva = null;   // simulacion en vivo (sin robot): { zona, st, vel, dur, pts, sim, completa }
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const red = p => p.map(v => Math.round(v * 10) / 10);
@@ -74,37 +77,73 @@ function mostrarZona() {
   E.escena.agregarExtra(m, TAG_ZONA);
 }
 
-// ---------------- simulacion (sin robot): la reproduce «▶ Simular» ----------------
-let tSim = 0;
-function generarSimulacion() {
-  clearTimeout(tSim);
+// ---------------- simulacion en vivo (sin robot): la reproduce «▶ Simular» ----------------
+const DT = 0.02;                       // s por cuadro del simulador
+// se simula ~2 s por delante de lo que se muestra, de a ~1 s de puntos: al cumplirse la duracion quedan
+// ~2-3 s por recorrer, como la cola del Arduino. (Al agregar puntos solo cambian los ultimos ~1,5 s del
+// trazo simulado, asi que lo ya mostrado no cambia.)
+const ADELANTE = Math.round(2 / DT);
+const primerLed = sim => sim.frames.findIndex(f => f.led);
+const ultimoLed = sim => { for (let i = sim.frames.length - 1; i >= 0; i--) if (sim.frames[i].led) return i; return -1; };
+
+// recorrido nuevo, desde home (el gemelo sin robot arranca ahi) hacia el centro de la zona
+function empezarSim() {
   const zona = leerZona();
   const r = kin.ikCentrado(...zona.centro);
-  simPart = null; ptsSim = null;
-  if (r) {
-    const vel = +$('vel').value, dur = +$('partDur').value || CONFIG.particula.previaSeg;
-    const st = crearParticula({ zona, velMm: vel, p0: zona.centro, q0: r.q });
-    const pts = [zona.centro.slice()];
-    const n = Math.ceil(dur * vel / st.paso);
-    for (let i = 0; i < n; i++) { const p = siguiente(st); if (!p) break; pts.push(p); }
-    ptsSim = pts;
-    // el simulador del firmware: sale de home, va al centro (ir), deambula (tray) y vuelve a home
-    simPart = simularPrograma([{ puntos: pts }], [0, 0, 0, 0], { velMm: vel });
-    $('btnPartGuardarSim').disabled = false;
-    if (!corriendo) estado(`Simulación lista: ${dur} s a ${vel} mm/s, ${pts.length - 1} puntos. «▶ Simular» (abajo) la reproduce; con el robot conectado, ▶ (arriba) deambula en vivo.`);
-  } else {
-    $('btnPartGuardarSim').disabled = true;
-    estado('El centro de la zona está fuera del alcance del brazo.');
-  }
-  if (E.modo === 'particula') refrescarReproductor();
+  if (!r) { aviso('El centro de la zona está fuera del alcance del brazo.'); viva = null; return false; }
+  const vel = +$('vel').value;
+  viva = { zona, vel, dur: +$('partDur').value, pts: [zona.centro.slice()], sim: null, completa: false,
+    st: crearParticula({ zona, velMm: vel, p0: zona.centro, q0: r.q }) };
+  asegurarSim(0);
+  $('btnPartGuardarSim').disabled = false;
+  return true;
 }
-// cambios en zona, duracion o velocidad: se regenera (con una pausa corta, mientras se escribe)
-function regenerarLuego() { if (E.modo !== 'particula') return; clearTimeout(tSim); tSim = setTimeout(generarSimulacion, 300); }
+// inventa puntos hasta que la simulacion cubra el cuadro i con margen (como el robot pidiendo con #N)
+function asegurarSim(i) {
+  const v = viva;
+  if (!v) return;
+  const lleno = () => v.completa || (v.sim && ultimoLed(v.sim) >= i + ADELANTE);
+  while (!lleno()) {
+    // duracion cumplida (se mide desde que empieza a dibujar, como en vivo): no se inventan mas puntos
+    const t0 = v.sim ? primerLed(v.sim) : -1;
+    if (v.dur > 0 && t0 >= 0 && (i - t0) * DT >= v.dur) { v.completa = true; break; }
+    const n = Math.max(1, Math.ceil(1 * v.vel / v.st.paso));   // ~1 s de puntos por vez
+    for (let k = 0; k < n; k++) {
+      const p = v.pts.length < MAX_GRABAR ? siguiente(v.st) : null;
+      if (!p) { v.completa = true; break; }
+      v.pts.push(p);
+    }
+    // el simulador del firmware: sale de home, va al centro (ir), deambula (tray) y vuelve a home.
+    // Los cuadros ya mostrados no cambian: solo se recalcula lo que esta por delante.
+    v.sim = simularPrograma([{ puntos: v.pts }], [0, 0, 0, 0], { velMm: v.vel });
+  }
+}
+function estadoSim(i) {
+  const v = viva;
+  if (!v || !v.sim) return { texto: '0.0 s · en vivo', frac: 0 };
+  const t0 = primerLed(v.sim), fin = i >= v.sim.frames.length - 1;
+  const dib = t0 >= 0 && i > t0 ? (Math.min(i, ultimoLed(v.sim)) - t0) * DT : 0;   // tiempo dibujando (LED encendido)
+  if (fin) { estado(`Simulación terminada: ${dib.toFixed(0)} s dibujando, ${v.pts.length - 1} puntos. «▶ Simular» empieza otra.`); return { texto: `${(i * DT).toFixed(1)} s · terminada`, frac: 1 }; }
+  const etapa = t0 < 0 || i < t0 ? 'yendo a la zona' : v.completa && v.dur > 0 && dib >= v.dur ? 'terminando' : 'en vivo';
+  estado(`Simulando en vivo · ${dib.toFixed(0)} s${v.dur > 0 ? ' de ' + v.dur : ''} · ${v.pts.length - 1} puntos inventados`);
+  return { texto: `${(i * DT).toFixed(1)} s · ${etapa}`, frac: v.dur > 0 ? Math.min(1, dib / v.dur) : 0 };
+}
+// guarda lo recorrido hasta ahora (corta el ultimo tramo donde esta la punta)
 function guardarSimulacion() {
-  if (!ptsSim) return;
-  const pts = ptsSim.map(red);
+  const v = viva;
+  if (!v || !v.sim) return;
+  const f = v.sim.frames[Math.min(E.rep.i, v.sim.frames.length - 1)];
+  const R = kin.fk(f.q);
+  let mejor = Infinity, s = 1, x = v.pts[0];
+  for (let k = 1; k < v.pts.length; k++) {
+    const { d, c } = proyectar(R, v.pts[k - 1], v.pts[k]);
+    if (d <= mejor + CONFIG.reanudar.empateTramo) { mejor = Math.min(mejor, d); s = k; x = c; }
+  }
+  const pts = v.pts.slice(0, s).map(red);
+  x = red(x); if (dist(x, pts[pts.length - 1]) >= MISMO) pts.push(x);
+  if (pts.length < 2) { aviso('Todavía no hay recorrido para guardar.', true); return; }
   cambio(() => { E.prog.trazos.push({ nombre: nombreNuevo() + ' (simulación)', puntos: pts }); E.sel = { trazo: E.prog.trazos.length - 1, punto: -1 }; });
-  aviso('Simulación guardada como trazo en Programa.', true, 2500);
+  aviso(`Simulación guardada como trazo en Programa (${pts.length} puntos).`, true, 2500);
 }
 
 function estado(txt) { $('lblPart').textContent = txt; }
@@ -268,15 +307,14 @@ export function iniciarParticula() {
   $('chkPartZona').addEventListener('change', mostrarZona);
   $('btnPartGuardarSim').addEventListener('click', guardarSimulacion);
   $('btnPartGuardarSim').disabled = true;
-  $('btnPartNuevaSim').addEventListener('click', generarSimulacion);
-  ['partCx', 'partCy', 'partCz', 'partEx', 'partEy', 'partEz', 'partDur', 'vel'].forEach(id => $(id).addEventListener('input', regenerarLuego));
   // la zona se ve solo con la pestaña Crear abierta (se observa la pestaña, sin tocar pestanas.js)
   new MutationObserver(mostrarZona).observe($('p-crear'), { attributes: true, attributeFilter: ['class'] });
   registrarModo('particula', {
     nombre: 'Partícula libre', icono: ICONO, orden: 2, ejecutar: iniciar,
-    simulacion: () => simPart,   // lo que reproduce «▶ Simular» en este modo
+    simulacion: () => viva?.sim || null,   // lo que reproduce «▶ Simular» en este modo
+    simVivo: { empezar: empezarSim, asegurar: asegurarSim, estado: estadoSim },   // en vivo, como con el robot
     // al entrar al modo se abren sus ajustes (Crear) y se prepara la simulacion; la zona solo se ve en este modo
-    alCambiar: on => { if (on) { pestana('crear'); if (!simPart) generarSimulacion(); } mostrarZona(); },
+    alCambiar: on => { if (on) pestana('crear'); mostrarZona(); },
   });
   estado('Sin robot: «▶ Simular» (abajo) reproduce una partícula simulada. Con el robot conectado: ▶ (arriba) deambula en vivo.');
 }
