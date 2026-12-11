@@ -134,3 +134,6 @@ h3 small { text-transform: none; letter-spacing: 0; color: var(--txt2); font-wei
 /* la pestaña Crear muestra lo del modo activo */
 body:not([data-modo="particula"]) #secParticula { display: none; }
 body[data-modo="particula"] #secCrearTrazos { display: none; }
+/* modo Partícula libre: la pestaña Programa no se usa (sus trazos se ejecutan en modo Programa) */
+body[data-modo="particula"] #pestanas button[data-p="programa"] { display: none; }
+#partUltimo { margin: 0; }

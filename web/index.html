@@ -169,13 +169,12 @@
       </div>
       <div class="fila">
         <label><input type="checkbox" id="chkPartZona" checked> Mostrar zona en 3D</label>
-        <label title="El recorrido se guarda en vivo como un trazo de Programa (se puede repetir con ▶, editar o guardar)"><input type="checkbox" id="chkPartGrabar" checked> Guardar el recorrido en Programa</label>
       </div>
-      <div class="fila">
-        <button id="btnPartGuardarSim" title="Guarda lo que lleva recorrido la simulación como un trazo de Programa">Guardar simulación como trazo</button>
-      </div>
+      <h3>Último recorrido <small>de la simulación o del robot</small></h3>
+      <div class="fila"><span id="partUltimo" class="nota"></span></div>
+      <div class="fila"><button id="btnPartGuardar" title="Lo guarda como un trazo de Programa; en modo Programa, ▶ lo repite exacto">Guardar en Programa</button></div>
       <p class="nota" id="lblPart"></p>
-      <p class="nota">La punta deambula al azar dentro del elipsoide (como ParticulaLibre), con el LED encendido, <b>en vivo</b>: cada punto se inventa en el momento, sin recorrido hecho de antemano. <b>Sin robot:</b> «▶ Simular» (abajo) la simula igual, en vivo, con el simulador del firmware (la barra solo muestra el avance; cada inicio es un recorrido nuevo). <b>Con el robot</b>, la barra de arriba: <b>▶</b> deambula, <b>⏸</b> frena y luego <b>▶</b> reanuda desde donde quedó y agrega al mismo trazo; <b>■</b> es PARO. Duración 0 = hasta frenarla. Usa la velocidad de Configuración.</p>
+      <p class="nota">La punta deambula al azar dentro del elipsoide (como ParticulaLibre), con el LED encendido, <b>en vivo</b>: cada inicio es un <b>recorrido nuevo</b>, inventado en el momento. <b>Sin robot:</b> «▶ Simular» (abajo). <b>Con el robot</b>, la barra de arriba: <b>▶</b> deambula, <b>⏸</b> frena y luego <b>▶</b> reanuda desde donde quedó; <b>■</b> es PARO. Lo último que hizo queda como «Último recorrido»: no se guarda solo; «Guardar en Programa» lo pasa a Programa, donde ▶ lo repite exacto. Duración 0 = hasta frenarla. Usa la velocidad de Configuración.</p>
       </div>
     </div>
 
