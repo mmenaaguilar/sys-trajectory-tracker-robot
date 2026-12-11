@@ -64,6 +64,14 @@ export const CONFIG = {
     semiejeMax: 150,
   },
 
+  // modo Joystick: la web solo escucha y graba el recorrido que hace la punta con la consola fisica
+  joystick: {
+    pasoMin: 1,                // mm: solo se suma un punto si la punta se movio al menos esto
+    tolSimplificar: 0.5,       // mm: al detener, los tramos casi rectos se simplifican con esta tolerancia
+    maxPuntos: 3000,           // al llegar aqui la grabacion se detiene sola
+    quietoMs: 600,             // sin cambio de angulos por este tiempo = quieto
+  },
+
   // claves con las que se guarda en el navegador (localStorage)
   guardado: {
     programa: 'estacion.programa',

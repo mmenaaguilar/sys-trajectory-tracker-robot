@@ -20,6 +20,7 @@ export function crearRobot() {
     },
     onAngulos: q => {
       E.robotQ = q;   // ultima postura del robot: sirve para saber donde freno
+      for (const f of E.oyentes.angulos) f(q);
       if (E.rep.activa) return;
       E.escena.seguirTelemetria(q);
       E.escena.setLed(E.ledRobot);
@@ -43,17 +44,20 @@ export function actualizarConexion() {
   // La barra de arriba es para el robot fisico: sin robot queda apagada en todos los modos (para probar
   // sin robot esta «▶ Simular», abajo). Lo que hace ▶ depende del modo activo (ui/modos.js).
   const m = E.modos[E.modo];
+  // un modo «solo escucha» (joystick): la web no manda nada que le quite el control a la consola; queda PARO
+  const escucha = !!m?.soloEscucha;
   const b = $('btnEjecutar'), txt = !c ? 'Conecta el robot para ejecutar (sin robot: «▶ Simular», abajo)'
+    : escucha ? `Modo ${m.nombre}: la web solo escucha (PARO sigue activo)`
     : ocupado ? 'Frenar suave (después, ▶ permite reanudar)'
       : E.reanudar ? 'Reanudar o empezar de cero'
         : E.modo === 'programa' || !m ? 'Ejecutar en el robot' : m.titulo || `Iniciar: ${m.nombre}`;
   b.classList.toggle('frenar', ocupado);
   b.classList.toggle('reanudar', !ocupado && !!E.reanudar);
   b.title = txt; b.setAttribute('aria-label', txt);
-  b.disabled = !c;
+  b.disabled = !c || escucha;
   actualizarSelector();   // el selector de modo se bloquea mientras el robot trabaja
   for (const id of ['btnHome', 'btnSoltar', 'btnLeerConsola', 'btnTrazoAConsola', 'btnRepro', 'btnBorrarConsola', 'btnCmd'])
-    $(id).disabled = !c || ocupado;
+    $(id).disabled = !c || ocupado || escucha;
   $('infoRobot').innerHTML = c
     ? `<div class="grande ok">Conectado</div><div>La réplica 3D sigue al robot real. ${ocupado ? '<b>Ejecutando…</b>' : ''}</div>`
     : `<div class="grande">Sin robot</div><div>${Robot.disponible() ? 'Conecta el Arduino por USB y pulsa «Conectar robot».' : 'Para conectar el robot abre esta página en Chrome o Edge.'} Todo lo demás funciona en simulación.</div>`;
@@ -62,6 +66,7 @@ export function actualizarConexion() {
 
 // eventos que manda el Arduino: lineas que empiezan con '#'
 function eventoRobot(tipo, arg) {
+  for (const f of E.oyentes.evento) f(tipo, arg);
   const escena = E.escena;
   if (tipo === 'INFO') {
     const i = arg.indexOf('L3');
@@ -107,7 +112,8 @@ export function iniciarConexion() {
       actualizarConexion();
       await enviarAjuste();
       aviso('Robot conectado.', true, 2000);
-      robot.comando('prog').catch(() => {});
+      await robot.comando('prog').catch(() => {});
+      E.modos[E.modo]?.alConectar?.();   // el modo activo puede preparar el robot (por ejemplo el joystick)
     } catch (err) { aviso('No se pudo conectar: ' + err.message); actualizarConexion(); }
   };
 }
