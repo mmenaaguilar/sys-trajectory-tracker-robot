@@ -26,6 +26,15 @@
 > 3. Para entender cómo se reparten el trabajo la web y el Arduino, lee **0d**. La estación de programación está en **0c** y en **`GUIA_ESTACION.md`**. El cableado está en **`GUIA_CABLEADO.html`** y los comandos en **`MANUAL_USO_BRAZO.pdf`** (no incluye `comp` ni `vib`, que están aquí).
 > 4. Las secciones 0b, 0 y 1–9 son la historia del proyecto: diseño de las piezas, cinemática, calibración e informe de dinámica.
 
+## 0m. Diseño del panel derecho: tarjetas plegables y ayudas (i) (10-dic-2026)
+
+Solo diseño (HTML y CSS, más `web/js/ui/tarjetas.js`); **ningún `id` cambió** y la lógica, el robot y el firmware no se tocaron. La barra superior, la vista 3D y la barra de «▶ Simular» quedan igual.
+- **Ayudas en (i):** los textos explicativos fijos y los subtítulos grises de los títulos pasaron a un botón (i) junto al título de su sección (`<button class="info" data-ayuda="…">`), que abre una burbuja chica; se cierra con clic afuera o `Esc` (que sigue siendo PARO). Partícula y Joystick mantienen su modal con las instrucciones largas. Quedan a la vista solo los textos de estado (alcanzable, % de la zona, estado del joystick, avisos).
+- **Tarjetas plegables:** cada sección es `<section class="tarjeta" data-t="id">` con cabecera y contenido. Clic en la cabecera la pliega; se recuerda en el navegador (`CONFIG.guardado.tarjetas`). Empiezan plegadas (`data-cerrada`): Dibujar a mano, SVG, Pieza, Consola física, L3 y Análisis. Plegadas muestran un resumen (consola: puntos; L3: mm; Análisis: duración y problemas). Al abrir Análisis se redibujan las gráficas (evento `tarjeta:abierta`).
+- **Filas con un mismo patrón:** etiqueta a la izquierda con ancho fijo (`.f` / `.et`), campos x/y/z en tres columnas iguales con la letra adentro (`.c3`, `.campo`), deslizadores con el valor fijo a la derecha (`.desl`), un solo botón azul por tarjeta a la derecha (`.acc`).
+- **Programa:** la caja grande de estado es una línea compacta; Deshacer / Programa nuevo / Abrir / Guardar son íconos en la cabecera de «Trazos». **Configuración:** «Sin robot / Conectado» es una línea con un punto de color. Las pestañas llevan ícono (el texto está en `<span class="tx">`, que es lo que cambian Partícula y Joystick).
+- Verificado: las 4 pestañas en los 3 modos, ventana ancha y angosta, sin errores en consola; la prueba completa del modo Programa, la de Partícula con robot y la de Joystick dan lo mismo que antes; la simulación, idéntica.
+
 ## 0l. Modo Joystick en la web: solo escucha y graba el recorrido (10-dic-2026)
 
 Tercer modo de la barra: **[Programa] [Partícula] [Joystick]**. Módulo independiente `web/js/ui/joystick-ui.js`. **El firmware no cambió**: el Arduino ya atiende el joystick cuando la web no le manda nada, e informa los ángulos (`@`, cada 100 ms mientras se mueve) y los eventos `#JOG`, `#PLANO`, `#LIMITE`, `#REPRO`.

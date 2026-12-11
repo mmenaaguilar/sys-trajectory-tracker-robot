@@ -77,5 +77,6 @@ export const CONFIG = {
     programa: 'estacion.programa',
     ajuste: 'estacion.ajuste',
     particula: 'estacion.particula',   // zona y duracion de la particula libre
+    tarjetas: 'estacion.tarjetas',     // que tarjetas del panel estan plegadas
   },
 };

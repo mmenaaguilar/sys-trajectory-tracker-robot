@@ -14,7 +14,7 @@ input[type=number], input[type=text], select { background: #0e1115; border: 1px 
 input[type=number] { width: 72px; }
 code { background: #0e1115; padding: 0 4px; border-radius: 3px; }
 
-header { position: relative; height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 16px; border-bottom: 1px solid var(--borde); background: var(--panel); }
+body > header { position: relative; height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 16px; border-bottom: 1px solid var(--borde); background: var(--panel); }
 /* botones de ejecucion con icono */
 .ejecucion { display: flex; align-items: center; gap: 6px; padding-left: 16px; border-left: 1px solid var(--borde); min-width: 0; flex: 1; }
 header .marca, header .marca span, header .pill, header .acciones button { white-space: nowrap; }
@@ -68,7 +68,9 @@ main { display: flex; height: calc(100% - 56px); }
 
 aside { width: 430px; border-left: 1px solid var(--borde); background: var(--panel); display: flex; flex-direction: column; }
 nav { display: flex; border-bottom: 1px solid var(--borde); }
-nav button { flex: 1; border: 0; border-radius: 0; background: none; padding: 10px 4px; color: var(--txt2); border-bottom: 2px solid transparent; }
+nav button { flex: 1; border: 0; border-radius: 0; background: none; padding: 11px 4px 10px; color: var(--txt2); border-bottom: 2px solid transparent; display: flex; gap: 6px; align-items: center; justify-content: center; }
+nav button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+nav button:hover { color: var(--txt); }
 nav button.activa { color: var(--txt); border-bottom-color: var(--acento); }
 .panel { display: none; padding: 12px 14px 30px; overflow-y: auto; flex: 1; }
 .panel.activa { display: block; }
@@ -139,8 +141,8 @@ body[data-modo="particula"] #secCrearTrazos, body[data-modo="joystick"] #secCrea
 body[data-modo="joystick"] #reproductor { display: none; }
 body[data-modo="joystick"] #p-crear.activa { display: flex; flex-direction: column; padding-bottom: 0; }
 body[data-modo="joystick"] #secJoystick { flex: 1; display: flex; flex-direction: column; }
-#pieJoy { margin: auto -14px 0; position: sticky; bottom: 0; background: var(--panel); border-top: 1px solid var(--borde);
-  padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+#pieJoy { margin: auto -12px 0; position: sticky; bottom: 0; background: var(--panel); border-top: 1px solid var(--borde);
+  padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 #pieJoy .nota { margin: 0; }
 #pieJoy button { margin-top: 4px; }
 #lblJoyEstado.mal { color: var(--mal); }
@@ -150,8 +152,8 @@ body[data-modo="joystick"] #secJoystick { flex: 1; display: flex; flex-direction
 /* modo particula: el pie (ultimo recorrido + guardar) queda fijo al fondo del panel; lo de arriba se desplaza */
 body[data-modo="particula"] #p-crear.activa { display: flex; flex-direction: column; padding-bottom: 0; }
 body[data-modo="particula"] #secParticula { flex: 1; display: flex; flex-direction: column; }
-#piePart { margin: auto -14px 0; position: sticky; bottom: 0; background: var(--panel); border-top: 1px solid var(--borde);
-  padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+#piePart { margin: auto -12px 0; position: sticky; bottom: 0; background: var(--panel); border-top: 1px solid var(--borde);
+  padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 #piePart .nota { margin: 0; }
 #piePart .nota:empty { display: none; }
 #piePart button { margin-top: 4px; }
@@ -161,9 +163,63 @@ body[data-modo="particula"] #pestanas button[data-p="programa"], body[data-modo=
 #lblZona.mal { color: var(--mal); }
 
 /* panel de la particula libre: filas de la zona, ayuda y recorridos guardados */
-.zona-tit { width: 100%; font-size: 12.5px; color: var(--txt2); }
-.zona-tit small { color: var(--txt2); opacity: .8; }
-button.ayuda { width: 20px; height: 20px; padding: 0; border-radius: 50%; font: italic 600 12px Georgia, serif; line-height: 18px; vertical-align: middle; margin-left: 6px; }
 .ayuda-lista { padding-left: 20px; line-height: 1.5; }
 .ayuda-lista li { margin: 4px 0; }
 .trazo.solo-vista { cursor: default; }
+
+/* ================= panel derecho: tarjetas plegables, filas y ayudas (ui/tarjetas.js) ================= */
+.panel { padding: 12px 12px 30px; }
+.panel > .resumen, .panel > .tarjeta, #secCrearTrazos > .tarjeta, #secParticula > .tarjeta, #secJoystick > .tarjeta { margin-bottom: 10px; }
+.tarjeta { background: #1b2027; border: 1px solid var(--borde); border-radius: 9px; }
+.tarjeta > .cab { display: flex; align-items: center; gap: 6px; padding: 9px 12px; cursor: pointer; user-select: none; border-radius: 9px; }
+.tarjeta > .cab:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+.tarjeta > .cab h3 { margin: 0; font-size: 12.5px; letter-spacing: .06em; }
+.tarjeta > .cab .resum { margin-left: auto; color: var(--txt2); font-size: 12px; display: none; }
+.tarjeta.cerrada > .cab .resum { display: inline; }
+.tarjeta > .cab .flecha { margin-left: auto; font-size: 0; width: 7px; height: 7px; flex: none; border-right: 1.5px solid var(--txt2); border-bottom: 1.5px solid var(--txt2); transform: translateY(-2px) rotate(45deg); transition: transform .15s; margin-right: 3px; }
+.tarjeta > .cab .herr + .flecha { margin-left: 4px; }
+.tarjeta.cerrada > .cab .resum + .flecha { margin-left: 8px; }
+.tarjeta.cerrada > .cab .flecha { transform: rotate(-45deg); }
+.tarjeta > .cont { padding: 2px 12px 12px; display: flex; flex-direction: column; gap: 9px; }
+.tarjeta.cerrada > .cont { display: none; }
+.tarjeta .cont .nota { margin: 0; }
+.tarjeta h4 { margin: 6px 0 0; font-size: 12px; font-weight: 600; color: var(--txt2); }
+/* herramientas de la cabecera (Deshacer, Nuevo, Abrir, Guardar) */
+.herr { margin-left: auto; display: flex; gap: 2px; }
+.herr button { width: 30px; height: 28px; padding: 0; background: none; border-color: transparent; color: var(--txt2); display: inline-flex; align-items: center; justify-content: center; }
+.herr button:hover { background: #262c35; color: var(--txt); border-color: transparent; }
+.herr svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* (i): ayuda en burbuja (data-ayuda) o modal (Partícula, Joystick) */
+button.info { width: 18px; height: 18px; padding: 0; border-radius: 50%; font: italic 600 11px Georgia, serif; line-height: 16px; color: var(--txt2); background: none; flex: none; }
+button.info:hover { color: var(--txt); border-color: #5a6472; }
+.burbuja { position: fixed; z-index: 30; width: 290px; max-width: calc(100vw - 16px); background: #222831; border: 1px solid #3a424e; border-radius: 8px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45; color: #d5dce5; box-shadow: 0 8px 24px #0009; }
+.burbuja::before { content: ''; position: absolute; top: -6px; left: var(--flecha, 14px); width: 10px; height: 10px; background: #222831; border-left: 1px solid #3a424e; border-top: 1px solid #3a424e; transform: rotate(45deg); }
+.burbuja.arriba::before { top: auto; bottom: -6px; transform: rotate(225deg); }
+/* filas: etiqueta a la izquierda con ancho fijo, control a la derecha */
+.f { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 8px; }
+.f > .et { color: var(--txt2); font-size: 13px; }
+.f > select { width: 100%; }
+.c3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.c2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.campo { display: flex; align-items: center; background: #0e1115; border: 1px solid var(--borde); border-radius: 5px; padding: 0 6px; min-width: 0; }
+.campo:focus-within { border-color: var(--acento); }
+.campo i { font-style: normal; color: var(--txt2); font-size: 12px; margin-right: 4px; white-space: nowrap; }
+.campo input[type=number] { border: 0; background: none; padding: 4px 0; width: 100%; min-width: 0; outline: none; }
+.campo em { font-style: normal; color: var(--txt2); font-size: 12px; margin-left: 4px; white-space: nowrap; }
+.campo.corto { width: fit-content; } .campo.corto input[type=number] { width: 64px; }
+.acc { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; align-items: center; }
+.acc.izq { justify-content: flex-start; }
+.chk { display: inline-flex; gap: 5px; align-items: center; color: var(--txt); font-size: 13px; margin-right: 4px; }
+.desl { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.desl input[type=range] { width: 100%; accent-color: var(--acento); }
+.desl b { font-size: 13px; min-width: 58px; text-align: right; font-weight: 600; }
+/* lineas de estado compactas (Programa, Configuración); el resumen de Análisis queda dentro de su tarjeta */
+.panel > .resumen { padding: 9px 12px; background: #1b2027; font-size: 13px; color: var(--txt2); display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 2px; }
+.panel > .resumen .grande { font-size: 13px; font-weight: 600; color: var(--txt); }
+.panel > .resumen ul { width: 100%; }
+#infoRobot .grande::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--txt2); margin-right: 7px; vertical-align: 1px; }
+#infoRobot .grande.ok { color: var(--txt); } #infoRobot .grande.ok::before { background: var(--ok); }
+#resSim { font-size: 13px; }
+#resSim .grande { font-size: 14px; }
+#listaTrazos .trazo:first-child { margin-top: 0; }
+#listaTrazos:empty::before { content: 'Todavía no hay trazos.'; color: var(--txt2); font-size: 13px; }
