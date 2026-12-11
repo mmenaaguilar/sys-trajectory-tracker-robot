@@ -97,7 +97,7 @@ function guardarUltimo() {
   const pts = ult.puntos().map(red);
   if (pts.length < 2) { aviso('Todavía no hay recorrido para guardar.', true); return; }
   const nombre = `${nombreNuevo()} (${ult.origen})`;
-  cambio(() => { E.prog.trazos.push({ nombre, puntos: pts }); });
+  cambio(() => { E.prog.trazos.push({ nombre, origen: 'particula', puntos: pts }); });
   ult.guardadoN = pts.length;
   mostrarUltimo(true);
   aviso(`Guardado en Programa («${nombre}»). Para repetirlo exacto: modo Programa → ▶`, true, 5000);
@@ -105,11 +105,28 @@ function guardarUltimo() {
 // frenada pedida: el ⏸ de la barra o PARO (E.detenerPrograma, ui/ejecucion.js)
 const frenada = () => detener || E.detenerPrograma;
 
+// En el panel el tamaño se escribe como medida total por eje (de punta a punta = 2 x semieje);
+// por dentro (generador, zona 3D, guardado) se sigue usando el semieje.
+const TAM = ['partEx', 'partEy', 'partEz'];
+const limitarSemi = v => Math.min(CONFIG.particula.semiejeMax, Math.max(CONFIG.particula.semiejeMin, v));
 function leerZona() {
   return {
     centro: ['partCx', 'partCy', 'partCz'].map(id => +$(id).value),
-    semiejes: ['partEx', 'partEy', 'partEz'].map(id => Math.min(CONFIG.particula.semiejeMax, Math.max(CONFIG.particula.semiejeMin, +$(id).value))),
+    semiejes: TAM.map(id => limitarSemi((+$(id).value || 0) / 2)),
   };
+}
+// al salir de un campo de tamaño: si quedo fuera de rango se ajusta al limite y se avisa
+function ajustarTamano(e) {
+  const P = CONFIG.particula, min = 2 * P.semiejeMin, max = 2 * P.semiejeMax;
+  const v = +e.target.value, ok = Math.min(max, Math.max(min, Math.round(v) || min));
+  const lbl = $('lblTamAjuste');
+  if (ok !== v) {
+    e.target.value = ok;
+    lbl.textContent = `Ajustado a ${ok} mm (${ok === max ? 'máximo' : 'mínimo'}).`;
+    lbl.hidden = false; clearTimeout(ajustarTamano.t);
+    ajustarTamano.t = setTimeout(() => { lbl.hidden = true; }, 3000);
+    mostrarZona();
+  }
 }
 
 // ---------------- dibujo en la vista 3D ----------------
@@ -153,12 +170,14 @@ function alArrastrarZona() {
   for (const k of ['x', 'y', 'z']) zonaObj.scale[k] = Math.min(P.semiejeMax, Math.max(P.semiejeMin, Math.abs(zonaObj.scale[k])));
   const r1 = v => Math.round(v);
   ['partCx', 'partCy', 'partCz'].forEach((id, i) => { $(id).value = r1(zonaObj.position.getComponent(i)); });
-  ['partEx', 'partEy', 'partEz'].forEach((id, i) => { $(id).value = r1(zonaObj.scale.getComponent(i)); });
+  TAM.forEach((id, i) => { $(id).value = r1(2 * zonaObj.scale.getComponent(i)); });
 }
 function cambiarModoArrastre(m) {
   modoArrastre = m;
   $('btnZonaMover').classList.toggle('primario', m === 'translate');
   $('btnZonaTam').classList.toggle('primario', m === 'scale');
+  $('filaZonaPos').classList.toggle('activa', m === 'translate');   // la fila que controlan las flechas
+  $('filaZonaTam').classList.toggle('activa', m === 'scale');
   actualizarArrastre();
 }
 
@@ -195,7 +214,7 @@ function guardarZona() {
 }
 function ponerZona(centro, semiejes) {
   ['partCx', 'partCy', 'partCz'].forEach((id, i) => { $(id).value = centro[i]; });
-  ['partEx', 'partEy', 'partEz'].forEach((id, i) => { $(id).value = semiejes[i]; });
+  TAM.forEach((id, i) => { $(id).value = Math.round(2 * semiejes[i]); });
 }
 
 // ---------------- simulacion en vivo (sin robot): la reproduce «▶ Simular» ----------------
@@ -414,6 +433,47 @@ function iniciar() {
   tarea(() => enVivo(zona));
 }
 
+// ---------------- recorridos guardados: lista solo para ver ----------------
+// Los trazos de Programa que salieron de la particula (marca «origen», o por el nombre en los guardados
+// antes de la marca). Sin editar ni mostrar en 3D: se ejecutan y editan en modo Programa.
+const esDeParticula = tz => tz.origen === 'particula' || /^Recorrido partícula/.test(tz.nombre || '');
+const largoTrazo = p => p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1], q[2] - p[i - 1][2]) : 0, 0);
+let firmaGuardados = null;
+function mostrarGuardados() {
+  const lista = (E.prog?.trazos || []).filter(esDeParticula);
+  const firma = JSON.stringify(lista.map(t => [t.nombre, t.puntos.length]));
+  if (firma === firmaGuardados) return;      // solo se redibuja si cambio algo en Programa
+  firmaGuardados = firma;
+  const div = $('listaPartGuardados');
+  div.innerHTML = '';
+  $('lblGuardadosN').textContent = lista.length ? `(${lista.length})` : '';
+  $('notaPartGuardados').textContent = lista.length ? 'Para ejecutarlos o editarlos: modo Programa.' : 'Todavía no guardaste recorridos.';
+  for (const tz of lista.slice().reverse()) {        // el mas nuevo arriba
+    const el = document.createElement('div');
+    el.className = 'trazo solo-vista';
+    const nom = document.createElement('div');
+    nom.className = 'nombre';
+    nom.textContent = tz.nombre || 'Recorrido';
+    const det = document.createElement('small');
+    det.textContent = `${tz.puntos.length} puntos · ${Math.round(largoTrazo(tz.puntos))} mm`;
+    nom.appendChild(det); el.appendChild(nom); div.appendChild(el);
+  }
+}
+function iniciarGuardados() {
+  mostrarGuardados();
+  setInterval(mostrarGuardados, 500);        // sigue a Programa (guardar, renombrar, borrar, abrir) sin tocar programa.js
+}
+
+// ---------------- ayuda: el icono «i» abre un modal con las instrucciones ----------------
+function iniciarAyuda() {
+  const m = $('modalPartAyuda');
+  const cerrar = () => { m.hidden = true; };
+  $('btnPartAyuda').addEventListener('click', () => { m.hidden = false; $('btnPartAyudaCerrar').focus(); });
+  $('btnPartAyudaCerrar').addEventListener('click', cerrar);
+  m.addEventListener('click', e => { if (e.target === m) cerrar(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });   // Esc sigue siendo PARO (app.js): solo se cierra ademas
+}
+
 export function iniciarParticula() {
   const P = CONFIG.particula;
   // zona y duracion: las guardadas en el navegador, o las de config.js
@@ -421,7 +481,8 @@ export function iniciarParticula() {
   try { g = JSON.parse(localStorage.getItem(CONFIG.guardado.particula)); } catch {}
   ponerZona(g?.centro || P.centro, g?.semiejes || P.semiejes);
   $('partDur').value = g?.duracion ?? P.duracion;
-  ['partEx', 'partEy', 'partEz'].forEach(id => { $(id).min = P.semiejeMin; $(id).max = P.semiejeMax; });
+  TAM.forEach(id => { $(id).min = 2 * P.semiejeMin; $(id).max = 2 * P.semiejeMax; $(id).addEventListener('change', ajustarTamano); });
+  $('lblTamRango').textContent = `de ${2 * P.semiejeMin} a ${2 * P.semiejeMax} mm por eje`;
   ['partCx', 'partCy', 'partCz', 'partEx', 'partEy', 'partEz'].forEach(id => $(id).addEventListener('input', mostrarZona));
   ['partCx', 'partCy', 'partCz', 'partEx', 'partEy', 'partEz', 'partDur'].forEach(id => $(id).addEventListener('change', guardarZona));
   $('btnZonaMover').addEventListener('click', () => cambiarModoArrastre('translate'));
@@ -431,6 +492,8 @@ export function iniciarParticula() {
   setInterval(actualizarArrastre, 300);   // las flechas se ocultan mientras simula o el robot trabaja
   $('chkPartZona').addEventListener('change', mostrarZona);
   $('btnPartGuardar').addEventListener('click', guardarUltimo);
+  iniciarGuardados();
+  iniciarAyuda();
   mostrarUltimo(true);
   // la zona se ve solo con la pestaña Crear abierta (se observa la pestaña, sin tocar pestanas.js)
   new MutationObserver(mostrarZona).observe($('p-crear'), { attributes: true, attributeFilter: ['class'] });

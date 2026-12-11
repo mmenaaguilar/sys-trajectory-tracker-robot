@@ -153,20 +153,23 @@
 
       <!-- modo Partícula libre: sus ajustes (modulo independiente: js/ui/particula-ui.js). Se inicia y se frena con la barra de arriba -->
       <div id="secParticula">
-      <h3>Partícula libre <small>en vivo: la web inventa cada punto cuando el robot lo pide</small></h3>
+      <h3>Partícula libre <button id="btnPartAyuda" class="ayuda" title="Cómo usar la partícula libre" aria-label="Cómo usar la partícula libre">i</button></h3>
       <div class="fila">
         <label>Duración <input type="number" id="partDur" min="0" max="3600" step="5"> s</label>
       </div>
-      <div class="fila xyz">
-        <label>centro x <input type="number" id="partCx"></label>
-        <label>y <input type="number" id="partCy"></label>
-        <label>z <input type="number" id="partCz"></label>
+      <div class="fila xyz zona-fila" id="filaZonaPos">
+        <span class="zona-tit">Posición (centro, mm)</span>
+        <label>x <input type="number" id="partCx" step="5"></label>
+        <label>y <input type="number" id="partCy" step="5"></label>
+        <label>z <input type="number" id="partCz" step="5"></label>
       </div>
-      <div class="fila xyz">
-        <label>semiejes x <input type="number" id="partEx" min="1"></label>
-        <label>y <input type="number" id="partEy" min="1"></label>
-        <label>z <input type="number" id="partEz" min="1"></label>
+      <div class="fila xyz zona-fila" id="filaZonaTam">
+        <span class="zona-tit">Tamaño (mm) <small id="lblTamRango"></small></span>
+        <label>x <input type="number" id="partEx" step="5"></label>
+        <label>y <input type="number" id="partEy" step="5"></label>
+        <label>z <input type="number" id="partEz" step="5"></label>
       </div>
+      <p class="nota" id="lblTamAjuste" hidden></p>
       <div class="fila">
         <label><input type="checkbox" id="chkPartZona" checked> Mostrar zona en 3D</label>
       </div>
@@ -181,7 +184,9 @@
       <div class="fila"><span id="partUltimo" class="nota"></span></div>
       <div class="fila"><button id="btnPartGuardar" title="Lo guarda como un trazo de Programa; en modo Programa, ▶ lo repite exacto">Guardar en Programa</button></div>
       <p class="nota" id="lblPart"></p>
-      <p class="nota">La punta deambula al azar dentro del elipsoide (como ParticulaLibre), con el LED encendido, <b>en vivo</b>: cada inicio es un <b>recorrido nuevo</b>, inventado en el momento. <b>Sin robot:</b> «▶ Simular» (abajo). <b>Con el robot</b>, la barra de arriba: <b>▶</b> deambula, <b>⏸</b> frena y luego <b>▶</b> reanuda desde donde quedó; <b>■</b> es PARO. Lo último que hizo queda como «Último recorrido»: no se guarda solo; «Guardar en Programa» lo pasa a Programa, donde ▶ lo repite exacto. Duración 0 = hasta frenarla. Usa la velocidad de Configuración.</p>
+      <h3>Recorridos guardados <small id="lblGuardadosN"></small></h3>
+      <div id="listaPartGuardados"></div>
+      <p class="nota" id="notaPartGuardados">Para ejecutarlos o editarlos: modo Programa.</p>
       </div>
     </div>
 
@@ -252,6 +257,20 @@
       <button id="btnDibCancelar">Cancelar</button>
       <button id="btnDibAgregar" class="primario">Agregar al programa</button>
     </div>
+  </div>
+</div>
+
+<div id="modalPartAyuda" class="modal" hidden>
+  <div class="caja chica">
+    <div class="fila"><b>Cómo usar la partícula libre</b><span class="sep"></span><button id="btnPartAyudaCerrar" title="Cerrar" aria-label="Cerrar">✕</button></div>
+    <ol class="nota ayuda-lista">
+      <li><b>Zona:</b> ajústala con los números o arrastrándola en 3D (<b>Mover</b> / <b>Tamaño</b>). El color avisa cuánto alcanza el brazo; la punta nunca va a un punto imposible.</li>
+      <li><b>Sin robot:</b> «▶ Simular» (abajo) la simula en vivo.</li>
+      <li><b>Con el robot:</b> ▶ (arriba) deambula, ⏸ frena y luego ▶ reanuda desde donde quedó, ■ es PARO.</li>
+      <li>Cada inicio es un <b>recorrido nuevo</b>, inventado en el momento, con el LED encendido.</li>
+      <li>Lo último que hizo queda en <b>«Último recorrido»</b>. No se guarda solo: «Guardar en Programa» lo pasa a Programa, donde ▶ lo repite exacto.</li>
+      <li>Duración 0 = hasta frenarla. La velocidad se ajusta en Configuración.</li>
+    </ol>
   </div>
 </div>
 
