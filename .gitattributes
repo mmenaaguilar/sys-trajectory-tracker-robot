@@ -1,1 +1,5 @@
+# Fines de linea: los .bat siempre con CRLF (cmd de Windows), los .sh siempre con LF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sh  text eol=lf
 *.mp4 filter=lfs diff=lfs merge=lfs -text

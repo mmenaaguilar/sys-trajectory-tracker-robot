@@ -146,6 +146,8 @@ Todo lo de abajo se probó **sin el robot**: el firmware real compilado para la 
 |---|---|
 | «No se pudo conectar» | Cerrar el Monitor Serie del IDE (u otra pestaña con la web conectada) |
 | La web dice «abre esta página en Chrome o Edge» | Usar Chrome o Edge y entrar con `INICIAR.bat` |
+| `INICIAR.bat` dice «No se encontro Python» | Instalar Python 3.7+ de python.org marcando «Add python.exe to PATH» y volver a abrirlo |
+| `INICIAR.bat` dice «El puerto 8090 esta ocupado» | La estación ya está abierta en otra ventana negra (usar esa) u otro programa usa el puerto: cerrarlo |
 | El joystick no hace nada | Se tocó al encender: reiniciar el Arduino sin tocarlo. Revisar VRx en A2 y VRy en A3 |
 | La punta se queda quieta y aparece «Borde de la zona segura» | Es el límite de seguridad (eslabones a ≥ 12 mm de la mesa y ±80° por junta). Mover hacia otro lado |
 | Los servos zumban quietos | Es normal en el SG90. En home casi no hacen fuerza y la base queda sin pulso |
