@@ -176,8 +176,6 @@ function cambiarModoArrastre(m) {
   modoArrastre = m;
   $('btnZonaMover').classList.toggle('primario', m === 'translate');
   $('btnZonaTam').classList.toggle('primario', m === 'scale');
-  $('filaZonaPos').classList.toggle('activa', m === 'translate');   // la fila que controlan las flechas
-  $('filaZonaTam').classList.toggle('activa', m === 'scale');
   actualizarArrastre();
 }
 
@@ -435,7 +433,8 @@ function iniciar() {
 
 // ---------------- recorridos guardados: lista solo para ver ----------------
 // Los trazos de Programa que salieron de la particula (marca «origen», o por el nombre en los guardados
-// antes de la marca). Sin editar ni mostrar en 3D: se ejecutan y editan en modo Programa.
+// antes de la marca). Sin editar ni mostrar en 3D: se ejecutan y editan en modo Programa. ✕ lo borra
+// de Programa (con Ctrl+Z se recupera, como al borrar en Programa).
 const esDeParticula = tz => tz.origen === 'particula' || /^Recorrido partícula/.test(tz.nombre || '');
 const largoTrazo = p => p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1], q[2] - p[i - 1][2]) : 0, 0);
 let firmaGuardados = null;
@@ -456,7 +455,17 @@ function mostrarGuardados() {
     nom.textContent = tz.nombre || 'Recorrido';
     const det = document.createElement('small');
     det.textContent = `${tz.puntos.length} puntos · ${Math.round(largoTrazo(tz.puntos))} mm`;
-    nom.appendChild(det); el.appendChild(nom); div.appendChild(el);
+    const borrar = document.createElement('button');
+    borrar.textContent = '✕';
+    borrar.title = 'Eliminar (también de Programa)';
+    borrar.addEventListener('click', () => {
+      const i = E.prog.trazos.indexOf(tz);
+      if (i < 0) return;
+      cambio(() => { E.prog.trazos.splice(i, 1); E.sel = { trazo: -1, punto: -1 }; });
+      aviso(`Eliminado «${tz.nombre}» (también de Programa). Ctrl+Z lo recupera.`, true, 4000);
+      mostrarGuardados();
+    });
+    nom.appendChild(det); el.append(nom, borrar); div.appendChild(el);
   }
 }
 function iniciarGuardados() {
