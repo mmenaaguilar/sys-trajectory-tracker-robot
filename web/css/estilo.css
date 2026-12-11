@@ -133,7 +133,20 @@ h3 small { text-transform: none; letter-spacing: 0; color: var(--txt2); font-wei
 .ejecucion .modos button.icono:disabled { opacity: .45; }
 /* la pestaña Crear muestra lo del modo activo */
 body:not([data-modo="particula"]) #secParticula { display: none; }
-body[data-modo="particula"] #secCrearTrazos { display: none; }
+body:not([data-modo="joystick"]) #secJoystick { display: none; }
+body[data-modo="particula"] #secCrearTrazos, body[data-modo="joystick"] #secCrearTrazos { display: none; }
+/* modo Joystick: la web solo escucha; «▶ Simular» no aplica (sin robot no hay joystick) */
+body[data-modo="joystick"] #reproductor { display: none; }
+body[data-modo="joystick"] #p-crear.activa { display: flex; flex-direction: column; padding-bottom: 0; }
+body[data-modo="joystick"] #secJoystick { flex: 1; display: flex; flex-direction: column; }
+#pieJoy { margin: auto -14px 0; position: sticky; bottom: 0; background: var(--panel); border-top: 1px solid var(--borde);
+  padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+#pieJoy .nota { margin: 0; }
+#pieJoy button { margin-top: 4px; }
+#lblJoyEstado.mal { color: var(--mal); }
+#lblJoyEstado .punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--txt2); margin-right: 5px; vertical-align: 1px; }
+#lblJoyEstado .punto.ok { background: var(--ok); }
+#lblJoyGrab.grabando { color: var(--mal); }
 /* modo particula: el pie (ultimo recorrido + guardar) queda fijo al fondo del panel; lo de arriba se desplaza */
 body[data-modo="particula"] #p-crear.activa { display: flex; flex-direction: column; padding-bottom: 0; }
 body[data-modo="particula"] #secParticula { flex: 1; display: flex; flex-direction: column; }
@@ -143,7 +156,7 @@ body[data-modo="particula"] #secParticula { flex: 1; display: flex; flex-directi
 #piePart .nota:empty { display: none; }
 #piePart button { margin-top: 4px; }
 /* modo Partícula libre: la pestaña Programa no se usa (sus trazos se ejecutan en modo Programa) */
-body[data-modo="particula"] #pestanas button[data-p="programa"] { display: none; }
+body[data-modo="particula"] #pestanas button[data-p="programa"], body[data-modo="joystick"] #pestanas button[data-p="programa"] { display: none; }
 #partUltimo { margin: 0; }
 #lblZona.mal { color: var(--mal); }
 

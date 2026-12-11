@@ -19,6 +19,7 @@ import { iniciarConfiguracion, renderConsola } from './ui/configuracion.js';
 import { iniciarEjecucion, paro } from './ui/ejecucion.js';
 import { iniciarRegistro } from './ui/registro.js';
 import { iniciarParticula } from './ui/particula-ui.js';   // modulo independiente: particula libre
+import { iniciarJoystick } from './ui/joystick-ui.js';     // modulo independiente: modo Joystick (solo escucha)
 import { iniciarModos } from './ui/modos.js';
 import { iniciarPestanas } from './ui/pestanas.js';
 
@@ -37,6 +38,7 @@ iniciarEjecucion();
 iniciarConfiguracion();
 iniciarRegistro();
 iniciarParticula();
+iniciarJoystick();
 iniciarModos();   // el selector de modo de la barra, con los modos que se registraron
 
 // ---------------- teclado ----------------

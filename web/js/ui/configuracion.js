@@ -40,7 +40,8 @@ function cambiarAjuste(nuevo) {
   Object.assign(E.ajuste, nuevo);
   mostrarAjuste();
   guardarAjuste();
-  if (E.robot.conectado && !E.ocupado) tarea(enviarAjuste);
+  if (E.modos[E.modo]?.soloEscucha) { E.ajustePendiente = true; aviso('Se aplica al robot al salir de este modo.', true, 2500); }
+  else if (E.robot.conectado && !E.ocupado) tarea(enviarAjuste);
   else if (E.ocupado) aviso('Se aplica al robot cuando termine o al reconectar.', true, 2500);
 }
 

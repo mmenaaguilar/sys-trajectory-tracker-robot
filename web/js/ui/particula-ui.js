@@ -33,6 +33,7 @@ import { cambio, actualizarCursor } from './programa.js';
 import { registrarModo } from './modos.js';
 import { pestana } from './pestanas.js';
 import { pausa } from './simulacion.js';
+import { listaGuardados, modalAyuda } from './recorridos.js';
 
 // ===== PARAMETROS DE ESTE ARCHIVO =====
 const TAG_ZONA = 'particulaZona';   // capa de la escena 3D
@@ -431,57 +432,13 @@ function iniciar() {
   tarea(() => enVivo(zona));
 }
 
-// ---------------- recorridos guardados: lista solo para ver ----------------
-// Los trazos de Programa que salieron de la particula (marca «origen», o por el nombre en los guardados
-// antes de la marca). Sin editar ni mostrar en 3D: se ejecutan y editan en modo Programa. ✕ lo borra
-// de Programa (con Ctrl+Z se recupera, como al borrar en Programa).
+// ---------------- recorridos guardados (lista comun, ui/recorridos.js) y ayuda ----------------
+// los trazos de Programa que salieron de la particula: marca «origen», o por el nombre los guardados antes
 const esDeParticula = tz => tz.origen === 'particula' || /^Recorrido partícula/.test(tz.nombre || '');
-const largoTrazo = p => p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1], q[2] - p[i - 1][2]) : 0, 0);
-let firmaGuardados = null;
-function mostrarGuardados() {
-  const lista = (E.prog?.trazos || []).filter(esDeParticula);
-  const firma = JSON.stringify(lista.map(t => [t.nombre, t.puntos.length]));
-  if (firma === firmaGuardados) return;      // solo se redibuja si cambio algo en Programa
-  firmaGuardados = firma;
-  const div = $('listaPartGuardados');
-  div.innerHTML = '';
-  $('lblGuardadosN').textContent = lista.length ? `(${lista.length})` : '';
-  $('notaPartGuardados').textContent = lista.length ? 'Para ejecutarlos o editarlos: modo Programa.' : 'Todavía no guardaste recorridos.';
-  for (const tz of lista.slice().reverse()) {        // el mas nuevo arriba
-    const el = document.createElement('div');
-    el.className = 'trazo solo-vista';
-    const nom = document.createElement('div');
-    nom.className = 'nombre';
-    nom.textContent = tz.nombre || 'Recorrido';
-    const det = document.createElement('small');
-    det.textContent = `${tz.puntos.length} puntos · ${Math.round(largoTrazo(tz.puntos))} mm`;
-    const borrar = document.createElement('button');
-    borrar.textContent = '✕';
-    borrar.title = 'Eliminar (también de Programa)';
-    borrar.addEventListener('click', () => {
-      const i = E.prog.trazos.indexOf(tz);
-      if (i < 0) return;
-      cambio(() => { E.prog.trazos.splice(i, 1); E.sel = { trazo: -1, punto: -1 }; });
-      aviso(`Eliminado «${tz.nombre}» (también de Programa). Ctrl+Z lo recupera.`, true, 4000);
-      mostrarGuardados();
-    });
-    nom.appendChild(det); el.append(nom, borrar); div.appendChild(el);
-  }
-}
 function iniciarGuardados() {
-  mostrarGuardados();
-  setInterval(mostrarGuardados, 500);        // sigue a Programa (guardar, renombrar, borrar, abrir) sin tocar programa.js
+  listaGuardados({ lista: 'listaPartGuardados', cantidad: 'lblGuardadosN', nota: 'notaPartGuardados', es: esDeParticula });
 }
-
-// ---------------- ayuda: el icono «i» abre un modal con las instrucciones ----------------
-function iniciarAyuda() {
-  const m = $('modalPartAyuda');
-  const cerrar = () => { m.hidden = true; };
-  $('btnPartAyuda').addEventListener('click', () => { m.hidden = false; $('btnPartAyudaCerrar').focus(); });
-  $('btnPartAyudaCerrar').addEventListener('click', cerrar);
-  m.addEventListener('click', e => { if (e.target === m) cerrar(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });   // Esc sigue siendo PARO (app.js): solo se cierra ademas
-}
+function iniciarAyuda() { modalAyuda('btnPartAyuda', 'modalPartAyuda', 'btnPartAyudaCerrar'); }
 
 export function iniciarParticula() {
   const P = CONFIG.particula;

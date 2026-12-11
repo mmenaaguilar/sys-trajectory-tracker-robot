@@ -151,6 +151,25 @@
       <p class="nota">Como en una celda de pegamento o sellado: la trayectoria sale del modelo CAD de la pieza. La pieza real debe quedar en la misma posición (x, y = centro de la pieza medido desde el eje de la base).</p>
       </div>
 
+      <!-- modo Joystick: la web solo escucha a la consola fisica y graba el recorrido (modulo independiente: js/ui/joystick-ui.js) -->
+      <div id="secJoystick">
+      <h3>Joystick <button id="btnJoyAyuda" class="ayuda" title="Cómo usar el modo Joystick" aria-label="Cómo usar el modo Joystick">i</button></h3>
+      <p class="nota" id="lblJoyEstado"></p>
+      <div class="fila">
+        <button id="btnJoyGrabar" class="primario" title="Graba el recorrido que hace la punta con el joystick">● Grabar</button>
+        <button id="btnJoyDetener" title="Termina la grabación">■ Detener</button>
+        <span class="nota" id="lblJoyGrab" style="margin:0"></span>
+      </div>
+      <h3>Recorridos guardados <small id="lblJoyGuardadosN"></small></h3>
+      <div id="listaJoyGuardados"></div>
+      <p class="nota" id="notaJoyGuardados"></p>
+      <!-- pie fijo al fondo del panel: lo ultimo que se grabo y guardarlo -->
+      <div id="pieJoy" class="pie-modo">
+        <span id="joyUltimo" class="nota"></span>
+        <button id="btnJoyGuardar" title="Lo guarda como un trazo de Programa; en modo Programa, ▶ lo repite exacto">Guardar en Programa</button>
+      </div>
+      </div>
+
       <!-- modo Partícula libre: sus ajustes (modulo independiente: js/ui/particula-ui.js). Se inicia y se frena con la barra de arriba -->
       <div id="secParticula">
       <h3>Partícula libre <button id="btnPartAyuda" class="ayuda" title="Cómo usar la partícula libre" aria-label="Cómo usar la partícula libre">i</button></h3>
@@ -259,6 +278,19 @@
       <button id="btnDibCancelar">Cancelar</button>
       <button id="btnDibAgregar" class="primario">Agregar al programa</button>
     </div>
+  </div>
+</div>
+
+<div id="modalJoyAyuda" class="modal" hidden>
+  <div class="caja chica">
+    <div class="fila"><b>Cómo usar el modo Joystick</b><span class="sep"></span><button id="btnJoyAyudaCerrar" title="Cerrar" aria-label="Cerrar">✕</button></div>
+    <ol class="nota ayuda-lista">
+      <li>En este modo <b>la web solo escucha</b>: no manda nada al robot, para que el joystick tenga el control. Solo queda <b>PARO</b> (y <code>Esc</code>).</li>
+      <li><b>Mover:</b> la palanca mueve la punta en línea recta. El <b>botón de la palanca</b> cambia de plano: horizontal (adelante/atrás, izquierda/derecha) o vertical (subir/bajar, izquierda/derecha).</li>
+      <li><b>Grabar:</b> «● Grabar», mueve el joystick y «■ Detener». La réplica 3D sigue al brazo y dibuja lo grabado.</li>
+      <li>Lo grabado queda abajo. No se guarda solo: «Guardar en Programa» lo pasa a Programa, donde ▶ lo repite exacto (a la velocidad de Configuración y con el LED encendido).</li>
+      <li>Los pulsadores de la consola siguen funcionando: <b>GUARDAR</b> guarda puntos sueltos en el robot y <b>REPRODUCIR</b> los recorre (mientras reproduce, la grabación se pausa).</li>
+    </ol>
   </div>
 </div>
 

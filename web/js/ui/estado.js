@@ -30,6 +30,8 @@ export const E = {
   // modos de trabajo (ui/modos.js): el ▶ de la barra actua segun el modo activo
   modo: 'programa',
   modos: {},
+  // quien mas escucha al robot (ademas de conexion.js): modulos como ui/joystick-ui.js se anotan aqui
+  oyentes: { angulos: [], evento: [] },   // fn(q) por cada '@'; fn(tipo, arg) por cada '#...'
 
   // objetos que crea app.js al arrancar
   escena: null,                     // ui/robot3d.js › Escena
