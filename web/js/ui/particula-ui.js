@@ -1,6 +1,7 @@
 // Modo «Partícula libre». Modulo independiente: se registra como modo en el selector de la barra
 // superior (ui/modos.js) y usa el enganche generico de reanudar (E.reanudar con seguir()); no cambia nada
-// de lo demas. Se maneja con la barra: ▶ inicia (sin robot: vista previa), ⏸ frena, ▶ reanuda, ■ PARO.
+// de lo demas. Con robot se maneja con la barra de arriba: ▶ inicia, ⏸ frena, ▶ reanuda, ■ PARO.
+// Sin robot: «▶ Simular» (abajo) reproduce una particula simulada con el simulador del firmware.
 // Sus ajustes estan en la pestaña Crear (seccion #secParticula, visible solo en este modo).
 // Para quitarlo: borrar este archivo, nucleo/particula.js, robot/tray-vivo.js, su bloque en index.html,
 // CONFIG.particula y sus dos lineas en app.js.
@@ -10,10 +11,13 @@
 //   - Frenar (⏸ de la barra) o PARO: el trazo se recorta a lo que el brazo recorrio de verdad
 //     y el ▶ de la barra ofrece reanudar: sigue deambulando desde donde quedo y agrega al mismo trazo.
 //   - Duracion cumplida: termina; no queda nada para reanudar.
-// Sin robot: «Iniciar» dibuja una vista previa del recorrido en la vista 3D (se puede guardar como trazo).
+// Simulacion (sin robot): una particula de prueba (duracion del panel, o 30 s si es 0) recorrida por el
+// simulador del firmware; la reproduce «▶ Simular». Se regenera al cambiar zona, duracion o velocidad, o con
+// «Nueva simulación», y se puede guardar como trazo.
 import * as THREE from 'three';
 import * as kin from '../nucleo/kin.js';
 import { crearParticula, siguiente, enZona } from '../nucleo/particula.js';
+import { simularPrograma } from '../nucleo/simulador.js';
 import { trayVivo } from '../robot/tray-vivo.js';
 import { CONFIG } from '../config.js';
 import { E } from './estado.js';
@@ -22,10 +26,11 @@ import { tarea, actualizarConexion } from './conexion.js';
 import { cambio, despuesDeCambio } from './programa.js';
 import { registrarModo } from './modos.js';
 import { pestana } from './pestanas.js';
+import { refrescarReproductor, pausa } from './simulacion.js';
 
 // ===== PARAMETROS DE ESTE ARCHIVO =====
-const TAG_ZONA = 'particulaZona', TAG_PREVIA = 'particulaPrevia';   // capas de la escena 3D
-const COLOR_ZONA = 0xb48cff, COLOR_PREVIA = 0x6fe3ff;
+const TAG_ZONA = 'particulaZona';   // capa de la escena 3D
+const COLOR_ZONA = 0xb48cff;
 // icono del modo en el selector de la barra: un camino al azar con puntos
 const ICONO = '<svg viewBox="0 0 24 24"><path d="M5 15c2-6 5 2 7-3s4-5 7-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="10" r="1.8" fill="currentColor"/><circle cx="6" cy="19.5" r="1" fill="currentColor"/><circle cx="10.5" cy="4.5" r="1" fill="currentColor"/><circle cx="17" cy="18" r="1" fill="currentColor"/></svg>';
 const MARGEN_INICIO = 0.8;   // si la punta esta mas afuera que esto (enZona), primero va al centro
@@ -35,7 +40,7 @@ const MISMO = 0.5;           // mm: dos puntos mas cerca que esto son el mismo
 
 let corriendo = false, detener = false, t0 = 0, nPuntos = 0, reloj = null, durRun = 0;
 let ses = null;      // particula frenada que se puede reanudar: { zona, st, tz, x, restante }
-let previa = null;   // puntos de la ultima vista previa (sin robot)
+let simPart = null, ptsSim = null;   // simulacion de la particula (sin robot) y sus puntos
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const red = p => p.map(v => Math.round(v * 10) / 10);
@@ -69,25 +74,37 @@ function mostrarZona() {
   E.escena.agregarExtra(m, TAG_ZONA);
 }
 
-function vistaPrevia(zona) {
-  const vel = +$('vel').value;
+// ---------------- simulacion (sin robot): la reproduce «▶ Simular» ----------------
+let tSim = 0;
+function generarSimulacion() {
+  clearTimeout(tSim);
+  const zona = leerZona();
   const r = kin.ikCentrado(...zona.centro);
-  const st = crearParticula({ zona, velMm: vel, p0: zona.centro, q0: r.q });
-  const pts = [zona.centro.slice()];
-  const n = Math.round(CONFIG.particula.previaSeg * vel / st.paso);
-  for (let i = 0; i < n; i++) { const p = siguiente(st); if (!p) break; pts.push(p); }
-  previa = pts;
-  E.escena.limpiarExtra(TAG_PREVIA);
-  E.escena.agregarExtra(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(...p))),
-    new THREE.LineBasicMaterial({ color: COLOR_PREVIA, transparent: true, opacity: 0.8 })), TAG_PREVIA);
-  $('btnPartGuardarPrevia').disabled = false;
-  estado(`Vista previa (sin robot): ${CONFIG.particula.previaSeg} s a ${vel} mm/s, ${pts.length - 1} puntos. Conecta el robot para que deambule en vivo.`);
+  simPart = null; ptsSim = null;
+  if (r) {
+    const vel = +$('vel').value, dur = +$('partDur').value || CONFIG.particula.previaSeg;
+    const st = crearParticula({ zona, velMm: vel, p0: zona.centro, q0: r.q });
+    const pts = [zona.centro.slice()];
+    const n = Math.ceil(dur * vel / st.paso);
+    for (let i = 0; i < n; i++) { const p = siguiente(st); if (!p) break; pts.push(p); }
+    ptsSim = pts;
+    // el simulador del firmware: sale de home, va al centro (ir), deambula (tray) y vuelve a home
+    simPart = simularPrograma([{ puntos: pts }], [0, 0, 0, 0], { velMm: vel });
+    $('btnPartGuardarSim').disabled = false;
+    if (!corriendo) estado(`Simulación lista: ${dur} s a ${vel} mm/s, ${pts.length - 1} puntos. «▶ Simular» (abajo) la reproduce; con el robot conectado, ▶ (arriba) deambula en vivo.`);
+  } else {
+    $('btnPartGuardarSim').disabled = true;
+    estado('El centro de la zona está fuera del alcance del brazo.');
+  }
+  if (E.modo === 'particula') refrescarReproductor();
 }
-function guardarPrevia() {
-  if (!previa) return;
-  const pts = previa.map(red);
-  cambio(() => { E.prog.trazos.push({ nombre: nombreNuevo() + ' (vista previa)', puntos: pts }); E.sel = { trazo: E.prog.trazos.length - 1, punto: -1 }; });
-  aviso('Vista previa guardada como trazo en Programa.', true, 2500);
+// cambios en zona, duracion o velocidad: se regenera (con una pausa corta, mientras se escribe)
+function regenerarLuego() { if (E.modo !== 'particula') return; clearTimeout(tSim); tSim = setTimeout(generarSimulacion, 300); }
+function guardarSimulacion() {
+  if (!ptsSim) return;
+  const pts = ptsSim.map(red);
+  cambio(() => { E.prog.trazos.push({ nombre: nombreNuevo() + ' (simulación)', puntos: pts }); E.sel = { trazo: E.prog.trazos.length - 1, punto: -1 }; });
+  aviso('Simulación guardada como trazo en Programa.', true, 2500);
 }
 
 function estado(txt) { $('lblPart').textContent = txt; }
@@ -154,7 +171,7 @@ async function enVivo(zona, reanudando = false) {
 
   try {
     await robot.comando('vel ' + vel);
-    E.escena.limpiarExtra(TAG_PREVIA);
+    pausa();
     let p0, q0, restante;
     if (previo) {
       // reanudar: desde donde quedo; si el brazo se movio (joystick...), primero vuelve ahi sin dibujar
@@ -233,12 +250,12 @@ async function enVivo(zona, reanudando = false) {
   }
 }
 
-// ▶ de la barra en este modo (desde cero): en vivo con robot; sin robot, vista previa
+// ▶ de la barra en este modo (desde cero): solo con el robot conectado
 function iniciar() {
   if (E.ocupado) return;
   const zona = leerZona();
   if (!kin.ikCentrado(...zona.centro)) { aviso('El centro de la zona está fuera del alcance del brazo.'); return; }
-  if (!E.robot.conectado) { vistaPrevia(zona); return; }
+  if (!E.robot.conectado) return;   // sin robot se prueba con «▶ Simular» (abajo)
   tarea(() => enVivo(zona));
 }
 
@@ -249,14 +266,17 @@ export function iniciarParticula() {
   $('partDur').value = P.duracion;
   ['partCx', 'partCy', 'partCz', 'partEx', 'partEy', 'partEz'].forEach(id => $(id).addEventListener('input', mostrarZona));
   $('chkPartZona').addEventListener('change', mostrarZona);
-  $('btnPartGuardarPrevia').addEventListener('click', guardarPrevia);
-  $('btnPartGuardarPrevia').disabled = true;
+  $('btnPartGuardarSim').addEventListener('click', guardarSimulacion);
+  $('btnPartGuardarSim').disabled = true;
+  $('btnPartNuevaSim').addEventListener('click', generarSimulacion);
+  ['partCx', 'partCy', 'partCz', 'partEx', 'partEy', 'partEz', 'partDur', 'vel'].forEach(id => $(id).addEventListener('input', regenerarLuego));
   // la zona se ve solo con la pestaña Crear abierta (se observa la pestaña, sin tocar pestanas.js)
   new MutationObserver(mostrarZona).observe($('p-crear'), { attributes: true, attributeFilter: ['class'] });
   registrarModo('particula', {
-    nombre: 'Partícula libre', icono: ICONO, orden: 2, previaSinRobot: true, ejecutar: iniciar,
-    // al entrar al modo se abren sus ajustes (Crear); la zona y la vista previa solo se ven en este modo
-    alCambiar: on => { if (on) pestana('crear'); else E.escena.limpiarExtra(TAG_PREVIA); mostrarZona(); },
+    nombre: 'Partícula libre', icono: ICONO, orden: 2, ejecutar: iniciar,
+    simulacion: () => simPart,   // lo que reproduce «▶ Simular» en este modo
+    // al entrar al modo se abren sus ajustes (Crear) y se prepara la simulacion; la zona solo se ve en este modo
+    alCambiar: on => { if (on) { pestana('crear'); if (!simPart) generarSimulacion(); } mostrarZona(); },
   });
-  estado('▶ (arriba) inicia: con robot deambula en vivo dentro de la zona; sin robot muestra una vista previa.');
+  estado('Sin robot: «▶ Simular» (abajo) reproduce una partícula simulada. Con el robot conectado: ▶ (arriba) deambula en vivo.');
 }

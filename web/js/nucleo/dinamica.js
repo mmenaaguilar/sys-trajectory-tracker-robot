@@ -1,9 +1,9 @@
-// Modelo dinamico M(q) q'' + C(q,q') q' + G(q) = tau: copia de evidencia/dinamica_4gdl.py
+// Modelo dinamico M(q) q'' + C(q,q') q' + G(q) = tau: copia de evidence/dinamica_4gdl.py
 // con los parametros de parametros_robot.py (masas y centros de masa sacados del CAD). Unidades SI.
 import { K } from './kin.js';
 
 // ===== PARAMETROS DE ESTE ARCHIVO =====
-// Copia de evidencia/parametros_robot.py: masas (kg), centros de masa (m) e inercias
+// Copia de evidence/parametros_robot.py: masas (kg), centros de masa (m) e inercias
 // (kg·m²) de cada eslabon, sacados del CAD; y el torque de bloqueo del SG90.
 
 export const TAU_BLOQUEO = 1.8 * 9.81 / 100;   // SG90: 1,8 kg*cm = 0,177 N*m

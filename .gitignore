@@ -9,7 +9,7 @@ firmware/pruebas_pc/build/
 firmware/pruebas_pc/sim.exe
 
 # salidas que se regeneran
-evidencia/figuras/
+evidence/figuras/
 hardware/scripts/fc/
 hardware/scripts/dl/
 hardware/scripts/coll.json

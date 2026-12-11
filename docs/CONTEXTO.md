@@ -14,7 +14,7 @@
 > | `calibracion/Brazo_SG90.FCStd` | `hardware/cad/` |
 > | `STL_imprimir/`, `STL_imprimir_v2/` | `hardware/stl/`, `hardware/stl_v2/` |
 > | `referencia/`, `scripts/` | `hardware/referencia/`, `hardware/scripts/` |
-> | `informe_dinamica/codigo/` | `evidencia/` |
+> | `informe_dinamica/codigo/` | `evidence/` (primero se llamó `evidencia/`) |
 > | `informe_dinamica/` (informe docx/pdf y figuras) | **ya no se incluye** (ver 8b) |
 > | `js/kin.js`, `js/simulador.js`, `js/serie.js` | `web/js/nucleo/`, `web/js/robot/` |
 > | `estacion_web/` (la aplicación web) | `web/` (el comentario de `firmware/EstacionBrazo/EstacionBrazo.ino` que la nombra no se cambió, para no tocar el firmware) |
@@ -31,10 +31,11 @@
 `EstacionBrazo` no tiene el modo `libre` de `firmware/anteriores/ParticulaLibre` (la flash del Uno está llena). Por eso la partícula libre se agregó **en la web**, como **módulo independiente**. El firmware no cambió.
 
 - **Modos en la barra superior** (selector con íconos, `js/ui/modos.js`): **Programa** (trazos, el de siempre) y **Partícula libre**.
-  - El **▶ de la barra actúa según el modo**: en Programa ejecuta el programa; en Partícula libre inicia la partícula (sin robot: vista previa, por eso el ▶ queda activo en ese modo aunque no haya robot). **⏸** frena, **■** es PARO, igual en los dos modos.
+  - **La barra de arriba es para el robot físico:** sin robot, ▶, Home y Soltar quedan apagados en todos los modos. El **▶ actúa según el modo**: en Programa ejecuta el programa; en Partícula libre inicia la partícula en vivo. **⏸** frena, **■** es PARO, igual en los dos modos.
+  - **Sin robot se usa «▶ Simular» (abajo)**, que reproduce la simulación **del modo activo**: el programa, o en Partícula una partícula simulada (ver más abajo). La barra de tiempo, ×1/×2/×4 y la estela son las mismas. Lo hace `ui/simulacion.js` (`simActiva()`): un modo puede registrar su propia `simulacion()`; si no, se usa la del programa.
   - El selector se bloquea mientras el robot trabaja.
-  - **La pestaña Crear cambia con el modo:** en Programa muestra las herramientas de trazos (plano, figuras, dibujo, SVG, pieza); en Partícula libre, solo los ajustes de la partícula (duración en s, 0 = hasta frenarla; centro y semiejes; «Mostrar zona en 3D»; «Guardar el recorrido en Programa»; «Guardar vista previa como trazo»). Al elegir Partícula se abre Crear. El elipsoide de la zona y la vista previa solo se ven en ese modo; el plano amarillo, solo en Programa. Lo hace el CSS con `<body data-modo="…">`.
-  - Los modos se **registran solos**: Programa en `ui/ejecucion.js`, Partícula en `ui/particula-ui.js` (nombre, ícono, acción del ▶, si tiene vista previa sin robot). El panel ya **no** tiene botones Iniciar/Detener.
+  - **La pestaña Crear cambia con el modo:** en Programa muestra las herramientas de trazos (plano, figuras, dibujo, SVG, pieza); en Partícula libre, solo los ajustes de la partícula (duración en s, 0 = hasta frenarla; centro y semiejes; «Mostrar zona en 3D»; «Guardar el recorrido en Programa»; «Nueva simulación»; «Guardar simulación como trazo»). Al elegir Partícula se abre Crear. El elipsoide de la zona solo se ve en ese modo; el plano amarillo, solo en Programa. Lo hace el CSS con `<body data-modo="…">`.
+  - Los modos se **registran solos**: Programa en `ui/ejecucion.js`, Partícula en `ui/particula-ui.js` (nombre, ícono, acción del ▶ y, si tiene, su `simulacion()` para «▶ Simular»). El panel ya **no** tiene botones Iniciar/Detener.
 - **En vivo:** la web genera **cada punto en el momento en que el Arduino lo pide** (`#N 2` durante `tray`). La lógica es la de ParticulaLibre:
   - la punta se mueve dentro de un elipsoide (centro 115, 0, 120 y semiejes 40 × 70 × 45 mm, en `CONFIG.particula`);
   - avanza casi derecho, con un giro al azar; si no puede, prueba otra dirección hacia el centro, y si se atasca da media vuelta;
@@ -50,7 +51,7 @@
   | PARO | Para al instante (`x`) |
 
   No deja nada para «reanudar».
-- **Sin robot:** «Iniciar» dibuja una vista previa de 30 s del recorrido; «Guardar vista previa como trazo» la pasa a Programa.
+- **Sin robot (simulación):** al entrar al modo Partícula se genera una partícula de prueba (desde el centro de la zona, con la duración del panel, o 30 s si es 0, a la velocidad de Configuración) y se pasa por el **simulador del firmware** (sale de home, va al centro, deambula y vuelve a home). «▶ Simular» la reproduce en el gemelo 3D. Se regenera al cambiar zona, duración o velocidad, o con «Nueva simulación»; «Guardar simulación como trazo» la pasa a Programa.
 - **Grabación en Programa** (casilla «Guardar el recorrido en Programa», marcada por defecto):
   - el recorrido se va guardando como un trazo *«Partícula hh:mm»*, actualizado cada ~1 s;
   - su primer punto es donde arranca (se alcanza sin dibujar, como en cualquier trazo);
@@ -71,7 +72,7 @@
   - Generador: 27 000 puntos (a 10, 30 y 40 mm/s), todos dentro de la zona, sin atascos. El simulador del firmware los recorre **sin problemas**. Tarda ~0,02 ms por punto.
   - Con un Arduino de mentira: los puntos salen solo cuando el robot los pide, y funcionan la duración, ⏸, PARO y el bloqueo de ▶ mientras corre.
   - Grabación y reanudar (Arduino de mentira): el trazo recortado termina a menos de 0,25 mm de donde quedó la punta; reanudar sigue en el mismo trazo sin `ir`, o con `ir` si el brazo se movió; ▶ repite el trazo con exactamente los mismos puntos; Deshacer borra la grabación; Home descarta lo frenado.
-  - Modos (Arduino de mentira): selector y Crear cambian con el modo; ▶ en Partícula sin robot muestra la vista previa; en Programa, ▶ sin robot sigue apagado; selector bloqueado mientras corre; reanudar la partícula desde el modo Programa vuelve al modo Partícula; «Empezar partícula libre de cero» crea un trazo nuevo; ⏸ mientras va al centro de la zona frena sin error.
+  - Modos (Arduino de mentira): selector y Crear cambian con el modo; sin robot la barra de arriba queda apagada en los dos modos y «▶ Simular» reproduce la simulación del modo (partícula de ~37 s, se arrastra la barra de tiempo, se regenera y se guarda como trazo); al conectar se enciende y la partícula en vivo, ⏸, reanudar y PARO siguen igual; cambiar de modo con robot no mueve el gemelo; selector bloqueado mientras corre; reanudar la partícula desde el modo Programa vuelve al modo Partícula; «Empezar partícula libre de cero» crea un trazo nuevo; ⏸ mientras va al centro de la zona frena sin error.
   - Lo existente no cambió: la simulación es idéntica y se mandan los mismos comandos.
   - **Falta probarlo con el robot real.**
 
@@ -104,7 +105,7 @@ app.js         arranque: crea la escena y el robot, llama a iniciar…() de cada
 nucleo/        logica sin pantalla
   kin.js         cinematica: copia de firmware/EstacionBrazo/kin.h
   simulador.js   simula EstacionBrazo.ino cuadro a cuadro
-  dinamica.js    torques: copia de evidencia/parametros_robot.py
+  dinamica.js    torques: copia de evidence/parametros_robot.py
   crear.js       figuras, SVG, borde de pieza
 robot/
   serie.js       Web Serial y protocolo del Arduino
@@ -641,7 +642,7 @@ Guía paso a paso para el usuario: `calibracion/LEEME_calibracion.md`.
 
 ## 8b. Informe de dinámica (laboratorio de Robótica)
 
-> **En el repositorio de GitHub ya no se incluye el informe** (docx/pdf ni sus figuras). Queda el código del modelo, que es la base de `web/js/nucleo/dinamica.js`, en **`evidencia/`**. Las figuras y `resultados.json` se regeneran con `python evidencia/tablas_informe.py` (las figuras quedan en `evidencia/figuras/`, que no se sube).
+> **En el repositorio de GitHub ya no se incluye el informe** (docx/pdf ni sus figuras). Queda el código del modelo, que es la base de `web/js/nucleo/dinamica.js`, en **`evidence/`**. Las figuras y `resultados.json` se regeneran con `python evidence/tablas_informe.py` (las figuras quedan en `evidence/figuras/`, que no se sube).
 
 `informe_dinamica/Informe_Dinamica_Manipuladores_4GDL.docx` es el informe de la guía «Dinámica de manipuladores de 4 o más GDL», actualizado a este robot. `informe_dinamica/codigo/` contiene el modelo dinámico y los scripts que generan todas sus tablas y figuras (`tablas_informe.py` → `resultados.json` y `../figuras/`):
 - Modelo: `parametros_robot.py`, `dinamica_4gdl.py`, `trayectorias_4gdl.py` y `propiedades_masa_cad.py` (con `mallas/`).
@@ -670,6 +671,6 @@ Guía paso a paso para el usuario: `calibracion/LEEME_calibracion.md`.
 | `hardware/cad/Brazo_SG90.FCStd` | Modelo FreeCAD con ángulos editables. De aquí salen las mallas de `web/modelos/` |
 | `hardware/referencia/` | SG90 de referencia, ensamble de verificación e imágenes |
 | `hardware/scripts/` | Python: `lib.py`, `sg90.py`, `modify.py` (corrige los STL), `ajuste_v2.py` (genera `stl_v2`), `check*.py` (ensamble y choques), `kin.py` (cadena cinemática del modelo 3D), `coll.py` (barrido de choques), `kin_mirror.py` / `ik2.py` / `ik3.py` / `test_sketch.py` (réplica y pruebas de `kin.h`), `fcprep.py` + `fcbuild.py` (generan el FreeCAD) |
-| `evidencia/` | Código Python del modelo dinámico, simulaciones y ensayos (CSV, `resultados.json`, `mallas/`). Ver 8b |
+| `evidence/` | Código Python del modelo dinámico, simulaciones y ensayos (CSV, `resultados.json`, `mallas/`). Ver 8b |
 
 **Para correr los scripts** se necesita Python con `trimesh`, `manifold3d`, `numpy` y `matplotlib`. Hay que descargar el repo grippybot y dejar sus STL originales en `dl/g/assembly/stl/`, relativo a la carpeta donde se ejecutan; ahí los busca `lib.py`. `fcbuild.py` se ejecuta con FreeCAD 1.x (`freecadcmd`) después de `fcprep.py`.

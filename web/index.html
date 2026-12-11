@@ -171,9 +171,12 @@
         <label><input type="checkbox" id="chkPartZona" checked> Mostrar zona en 3D</label>
         <label title="El recorrido se guarda en vivo como un trazo de Programa (se puede repetir con ▶, editar o guardar)"><input type="checkbox" id="chkPartGrabar" checked> Guardar el recorrido en Programa</label>
       </div>
-      <div class="fila"><button id="btnPartGuardarPrevia" title="Sin robot: guarda la vista previa como un trazo">Guardar vista previa como trazo</button></div>
+      <div class="fila">
+        <button id="btnPartNuevaSim" title="Otra partícula al azar para «▶ Simular» (abajo)">Nueva simulación</button>
+        <button id="btnPartGuardarSim" title="Guarda el recorrido simulado como un trazo de Programa">Guardar simulación como trazo</button>
+      </div>
       <p class="nota" id="lblPart"></p>
-      <p class="nota">La punta deambula al azar dentro del elipsoide (como ParticulaLibre), con el LED encendido. Se maneja con la barra de arriba: <b>▶</b> inicia (sin robot, muestra una vista previa), <b>⏸</b> frena y luego <b>▶</b> reanuda desde donde quedó y agrega al mismo trazo; <b>■</b> es PARO. Duración 0 = hasta frenarla. Usa la velocidad de Configuración.</p>
+      <p class="nota">La punta deambula al azar dentro del elipsoide (como ParticulaLibre), con el LED encendido. <b>Sin robot:</b> «▶ Simular» (abajo) la reproduce en el gemelo 3D con el simulador del firmware. <b>Con el robot</b>, la barra de arriba: <b>▶</b> deambula en vivo, <b>⏸</b> frena y luego <b>▶</b> reanuda desde donde quedó y agrega al mismo trazo; <b>■</b> es PARO. Duración 0 = hasta frenarla (en la simulación, 30 s). Usa la velocidad de Configuración.</p>
       </div>
     </div>
 
