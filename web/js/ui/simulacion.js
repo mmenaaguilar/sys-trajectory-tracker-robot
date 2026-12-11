@@ -1,5 +1,8 @@
 // Simulacion: validar el programa (alcance y seguridad), reproducirlo en la vista 3D y las graficas de
 // angulos y torques de Configuración › Análisis.
+// «▶ Simular» (abajo) y la barra de tiempo reproducen la simulacion del MODO ACTIVO: la del programa,
+// o la que registre el modo (por ejemplo la particula libre, ui/particula-ui.js). Es lo unico que se usa
+// sin robot; la barra de arriba es para el robot fisico.
 import * as kin from '../nucleo/kin.js';
 import { simularPrograma, P as PSIM } from '../nucleo/simulador.js';
 import * as dinamica from '../nucleo/dinamica.js';
@@ -22,9 +25,11 @@ export function validar() {
     E.sim = simularPrograma(E.prog.trazos, [0, 0, 0, 0], { velMm: +$('vel').value });
     E.estadoTrazos = E.prog.trazos.map(() => ({ malDesde: Infinity }));
     for (const p of E.sim.problemas) if (E.estadoTrazos[p.trazo]) E.estadoTrazos[p.trazo].malDesde = Math.max(0, p.indice);
-    $('tiempo').max = Math.max(1, E.sim.frames.length - 1);
-    E.rep.i = Math.min(E.rep.i, E.sim.frames.length - 1);
-    actualizarTiempo();
+    if (simActiva() === E.sim) {   // el reproductor muestra el programa (no otra simulacion del modo activo)
+      $('tiempo').max = Math.max(1, E.sim.frames.length - 1);
+      E.rep.i = Math.min(E.rep.i, E.sim.frames.length - 1);
+      actualizarTiempo();
+    }
     dibujarTodo();
     if ($('p-config').classList.contains('activa')) graficar();
     else graficasViejas = true;
@@ -33,22 +38,38 @@ export function validar() {
 }
 
 // ---------------- reproduccion de la simulacion ----------------
+// la simulacion que reproduce «▶ Simular»: la del modo activo si registra una; si no, la del programa
+export function simActiva() {
+  const m = E.modos[E.modo];
+  return m?.simulacion ? m.simulacion() : E.sim;
+}
+// al cambiar de modo o de simulacion: el reproductor vuelve al principio de la simulacion activa
+export function refrescarReproductor() {
+  pausa();
+  E.rep.i = 0;
+  E.escena.limpiarEstelas();
+  const s = simActiva();
+  $('tiempo').max = Math.max(1, (s ? s.frames.length : 1) - 1);
+  actualizarTiempo();
+  if (!E.robot?.conectado) mostrarCuadro(0);   // con robot el gemelo sigue al robot real
+}
 function actualizarTiempo() {
-  const n = E.sim ? E.sim.frames.length : 0;
+  const sim = simActiva(), n = sim ? sim.frames.length : 0;
   $('tiempo').value = E.rep.i;
   $('lblTiempo').textContent = `${(E.rep.i * PSIM.DT).toFixed(1)} / ${(n * PSIM.DT).toFixed(1)} s`;
-  gAng?.marcar(E.rep.i * PSIM.DT);
-  gTau?.marcar(E.rep.i * PSIM.DT);
+  if (sim === E.sim) { gAng?.marcar(E.rep.i * PSIM.DT); gTau?.marcar(E.rep.i * PSIM.DT); }   // las graficas son del programa
 }
 function mostrarCuadro(i) {
-  const f = E.sim?.frames[i];
+  const f = simActiva()?.frames[i];
   if (!f) return;
   E.escena.setQ(f.q);
   E.escena.setLed(f.led);
 }
 export function play() {
-  const rep = E.rep, sim = E.sim, escena = E.escena;
-  if (!sim || !E.prog.trazos.length) { aviso('El programa está vacío.', true); return; }
+  const rep = E.rep, sim = simActiva(), escena = E.escena;
+  if (sim === E.sim ? (!sim || !E.prog.trazos.length) : (!sim || sim.frames.length < 2)) {
+    aviso(sim === E.sim ? 'El programa está vacío.' : 'No hay nada para simular en este modo.', true); return;
+  }
   if (rep.i >= sim.frames.length - 1) { rep.i = 0; escena.limpiarEstelas(); }
   if (rep.i === 0) escena.limpiarEstelas();
   rep.activa = true;
@@ -63,7 +84,7 @@ export function pausa() {
   $('btnPlay').textContent = '▶ Simular';
 }
 function paso(ahora) {
-  const rep = E.rep, sim = E.sim;
+  const rep = E.rep, sim = simActiva();
   if (!rep.activa) return;
   const avanzar = Math.floor((ahora - rep.ultimo) / 1000 * rep.vel / PSIM.DT);
   if (avanzar > 0) {

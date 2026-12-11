@@ -36,7 +36,7 @@ Comandos por texto, consola física y mensajes del robot: [`docs/MANUAL_USO_BRAZ
 | [`web/`](web/) | Aplicación web: `js/config.js` (configuración general), `js/nucleo/` (cinemática, simulador del firmware, dinámica, figuras, partícula libre), `js/robot/` (Web Serial y protocolo), `js/ui/` (pantalla), `modelos/` (mallas del gemelo 3D), `vendor/` (three.js) |
 | [`firmware/`](firmware/) | `EstacionBrazo/` (firmware actual), `calibracion/` (sketch de calibración), `anteriores/` (versiones previas, con calibración vieja), `pruebas_pc/` (firmware compilado para la PC con un Arduino simulado) |
 | [`hardware/`](hardware/) | `stl/` y `stl_v2/` (piezas), `cad/` (modelo FreeCAD), `referencia/` (SG90 y ensamble de verificación), `scripts/` (generación y verificación de las piezas en Python) |
-| [`evidencia/`](evidencia/) | Modelo dinámico en Python (de ahí salen los parámetros de la web), simulaciones y ensayos |
+| [`evidence/`](evidence/) | Modelo dinámico en Python (de ahí salen los parámetros de la web), simulaciones y ensayos |
 | [`docs/`](docs/) | Guías, manual, calibración, piezas y [`CONTEXTO.md`](docs/CONTEXTO.md) (historia y decisiones del proyecto) |
 
 ## Estado

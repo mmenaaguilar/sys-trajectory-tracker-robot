@@ -181,7 +181,7 @@ export function iniciarEjecucion() {
   };
   $('btnEjecutar').onclick = async () => {
     if (E.ocupado) { frenarSuave(); return; }   // mientras trabaja, el mismo boton frena
-    if (!robot.conectado) { modoActivo()?.ejecutar?.(); return; }   // sin robot solo llega aqui un modo con vista previa
+    if (!robot.conectado) return;   // la barra de arriba es solo para el robot fisico
     if (E.reanudar && !E.reanudar.seguir && E.reanudar.firma !== firmaProg()) E.reanudar = null;   // el programa cambio: no se puede seguir
     if (E.reanudar) {
       const r = await preguntarReanudar(E.reanudar);

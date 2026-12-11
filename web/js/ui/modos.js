@@ -3,14 +3,16 @@
 // selector se arma con lo registrado. El modo activo queda en E.modo y en <body data-modo="...">, para
 // que el CSS muestre u oculte lo que corresponde (por ejemplo las secciones de la pestaña Crear).
 //
-//   registrarModo(id, { nombre, icono, orden, ejecutar, previaSinRobot, alCambiar })
+//   registrarModo(id, { nombre, icono, orden, ejecutar, simulacion, alCambiar })
 //     icono           SVG (24x24, trazo currentColor)
 //     ejecutar()      lo que hace ▶ en este modo (sin ejecutar = el ▶ de Programa)
-//     previaSinRobot  true: sin robot conectado el ▶ sigue activo y ejecutar() muestra una vista previa
+//     simulacion()    lo que reproduce «▶ Simular» (abajo) en este modo: un resultado de simularPrograma
+//                     (sin simulacion = la del programa)
 //     alCambiar(on)   aviso al activar (true) o desactivar (false) el modo
 import { E } from './estado.js';
 import { $ } from './util.js';
 import { actualizarConexion } from './conexion.js';
+import { refrescarReproductor } from './simulacion.js';
 
 export function registrarModo(id, def) { E.modos[id] = { id, orden: 9, ...def }; }
 export const modoActivo = () => E.modos[E.modo];
@@ -24,6 +26,7 @@ export function cambiarModo(id) {
   antes?.alCambiar?.(false);
   E.modos[id].alCambiar?.(true);
   actualizarConexion();   // titulo y estado del ▶ segun el modo
+  refrescarReproductor(); // «▶ Simular» y la barra de tiempo pasan a la simulacion de este modo
 }
 
 // el selector: el modo activo resaltado; bloqueado mientras el robot trabaja

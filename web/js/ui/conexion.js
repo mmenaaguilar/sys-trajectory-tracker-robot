@@ -40,16 +40,17 @@ export function actualizarConexion() {
   $('progreso').classList.toggle('visible', ocupado);
   if (!c) { E.reanudar = null; E.robotQ = null; }   // al reconectar el Arduino se reinicia: no se puede seguir
   // boton unico: ▶ (ejecutar o reanudar) cuando esta libre, ⏸ (frenar suave) mientras trabaja.
-  // Lo que hace ▶ depende del modo activo (ui/modos.js); sin robot solo queda activo si el modo tiene vista previa.
-  const m = E.modos[E.modo], previa = !c && !!m?.previaSinRobot;
-  const b = $('btnEjecutar'), txt = ocupado ? 'Frenar suave (después, ▶ permite reanudar)'
-    : E.reanudar ? 'Reanudar o empezar de cero'
-      : previa ? `Vista previa: ${m.nombre} (sin robot)`
+  // La barra de arriba es para el robot fisico: sin robot queda apagada en todos los modos (para probar
+  // sin robot esta «▶ Simular», abajo). Lo que hace ▶ depende del modo activo (ui/modos.js).
+  const m = E.modos[E.modo];
+  const b = $('btnEjecutar'), txt = !c ? 'Conecta el robot para ejecutar (sin robot: «▶ Simular», abajo)'
+    : ocupado ? 'Frenar suave (después, ▶ permite reanudar)'
+      : E.reanudar ? 'Reanudar o empezar de cero'
         : E.modo === 'programa' || !m ? 'Ejecutar en el robot' : `Iniciar: ${m.nombre}`;
   b.classList.toggle('frenar', ocupado);
   b.classList.toggle('reanudar', !ocupado && !!E.reanudar);
   b.title = txt; b.setAttribute('aria-label', txt);
-  b.disabled = !c && !previa;
+  b.disabled = !c;
   actualizarSelector();   // el selector de modo se bloquea mientras el robot trabaja
   for (const id of ['btnHome', 'btnSoltar', 'btnLeerConsola', 'btnTrazoAConsola', 'btnRepro', 'btnBorrarConsola', 'btnCmd'])
     $(id).disabled = !c || ocupado;
