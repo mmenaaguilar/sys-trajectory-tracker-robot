@@ -32,9 +32,9 @@
 
 - **Modos en la barra superior** (selector con íconos, `js/ui/modos.js`): **Programa** (trazos, el de siempre) y **Partícula libre**.
   - **La barra de arriba es para el robot físico:** sin robot, ▶, Home y Soltar quedan apagados en todos los modos. El **▶ actúa según el modo**: en Programa ejecuta el programa; en Partícula libre inicia la partícula en vivo. **⏸** frena, **■** es PARO, igual en los dos modos.
-  - **Sin robot se usa «▶ Simular» (abajo)**, que reproduce la simulación **del modo activo**: el programa, o en Partícula una partícula simulada (ver más abajo). La barra de tiempo, ×1/×2/×4 y la estela son las mismas. Lo hace `ui/simulacion.js` (`simActiva()`): un modo puede registrar su propia `simulacion()`; si no, se usa la del programa.
+  - **Sin robot se usa «▶ Simular» (abajo)**, que reproduce la simulación **del modo activo**: el programa, o en Partícula una partícula simulada en vivo (ver más abajo). La barra de tiempo, ×1/×2/×4 y la estela son las mismas. Lo hace `ui/simulacion.js` (`simActiva()`): un modo puede registrar su propia `simulacion()`; si no, se usa la del programa.
   - El selector se bloquea mientras el robot trabaja.
-  - **La pestaña Crear cambia con el modo:** en Programa muestra las herramientas de trazos (plano, figuras, dibujo, SVG, pieza); en Partícula libre, solo los ajustes de la partícula (duración en s, 0 = hasta frenarla; centro y semiejes; «Mostrar zona en 3D»; «Guardar el recorrido en Programa»; «Nueva simulación»; «Guardar simulación como trazo»). Al elegir Partícula se abre Crear. El elipsoide de la zona solo se ve en ese modo; el plano amarillo, solo en Programa. Lo hace el CSS con `<body data-modo="…">`.
+  - **La pestaña Crear cambia con el modo:** en Programa muestra las herramientas de trazos (plano, figuras, dibujo, SVG, pieza); en Partícula libre, solo los ajustes de la partícula (duración en s, 0 = hasta frenarla; centro y semiejes; «Mostrar zona en 3D»; «Guardar el recorrido en Programa»; «Guardar simulación como trazo»). Al elegir Partícula se abre Crear. El elipsoide de la zona solo se ve en ese modo; el plano amarillo, solo en Programa. Lo hace el CSS con `<body data-modo="…">`.
   - Los modos se **registran solos**: Programa en `ui/ejecucion.js`, Partícula en `ui/particula-ui.js` (nombre, ícono, acción del ▶ y, si tiene, su `simulacion()` para «▶ Simular»). El panel ya **no** tiene botones Iniciar/Detener.
 - **En vivo:** la web genera **cada punto en el momento en que el Arduino lo pide** (`#N 2` durante `tray`). La lógica es la de ParticulaLibre:
   - la punta se mueve dentro de un elipsoide (centro 115, 0, 120 y semiejes 40 × 70 × 45 mm, en `CONFIG.particula`);
@@ -51,7 +51,11 @@
   | PARO | Para al instante (`x`) |
 
   No deja nada para «reanudar».
-- **Sin robot (simulación):** al entrar al modo Partícula se genera una partícula de prueba (desde el centro de la zona, con la duración del panel, o 30 s si es 0, a la velocidad de Configuración) y se pasa por el **simulador del firmware** (sale de home, va al centro, deambula y vuelve a home). «▶ Simular» la reproduce en el gemelo 3D. Se regenera al cambiar zona, duración o velocidad, o con «Nueva simulación»; «Guardar simulación como trazo» la pasa a Programa.
+- **Sin robot (simulación), en vivo igual que con el robot:** no hay recorrido hecho de antemano. Mientras «▶ Simular» avanza, la web inventa los puntos que hacen falta (unos 2 s por delante, como la cola del Arduino) y los pasa por el **simulador del firmware** (sale de home, va al centro de la zona, deambula y vuelve a home).
+  - La barra de tiempo **solo muestra el avance** (no se puede adelantar); cada «▶ Simular» desde el principio es un **recorrido nuevo**; pausa y ▶ siguen el mismo.
+  - **Duración** como en vivo: al cumplirse deja de inventar puntos, recorre los que ya tenía (~2–3 s más) y vuelve a home. Con 0 sigue hasta pausarla.
+  - Al agregar puntos solo cambian los últimos ~1,5 s del trazo simulado, así que lo ya mostrado no cambia (verificado: 0 posturas mostradas cambiaron en 4 corridas).
+  - «Guardar simulación como trazo» guarda lo recorrido hasta ese momento. Lo hace `simVivo` (registrado por `ui/particula-ui.js`, usado por `ui/simulacion.js`).
 - **Grabación en Programa** (casilla «Guardar el recorrido en Programa», marcada por defecto):
   - el recorrido se va guardando como un trazo *«Partícula hh:mm»*, actualizado cada ~1 s;
   - su primer punto es donde arranca (se alcanza sin dibujar, como en cualquier trazo);
@@ -72,7 +76,7 @@
   - Generador: 27 000 puntos (a 10, 30 y 40 mm/s), todos dentro de la zona, sin atascos. El simulador del firmware los recorre **sin problemas**. Tarda ~0,02 ms por punto.
   - Con un Arduino de mentira: los puntos salen solo cuando el robot los pide, y funcionan la duración, ⏸, PARO y el bloqueo de ▶ mientras corre.
   - Grabación y reanudar (Arduino de mentira): el trazo recortado termina a menos de 0,25 mm de donde quedó la punta; reanudar sigue en el mismo trazo sin `ir`, o con `ir` si el brazo se movió; ▶ repite el trazo con exactamente los mismos puntos; Deshacer borra la grabación; Home descarta lo frenado.
-  - Modos (Arduino de mentira): selector y Crear cambian con el modo; sin robot la barra de arriba queda apagada en los dos modos y «▶ Simular» reproduce la simulación del modo (partícula de ~37 s, se arrastra la barra de tiempo, se regenera y se guarda como trazo); al conectar se enciende y la partícula en vivo, ⏸, reanudar y PARO siguen igual; cambiar de modo con robot no mueve el gemelo; selector bloqueado mientras corre; reanudar la partícula desde el modo Programa vuelve al modo Partícula; «Empezar partícula libre de cero» crea un trazo nuevo; ⏸ mientras va al centro de la zona frena sin error.
+  - Modos (Arduino de mentira): selector y Crear cambian con el modo; sin robot la barra de arriba queda apagada en los dos modos y «▶ Simular» simula la partícula en vivo (sin adelantar, recorrido nuevo en cada inicio, duración como con el robot, se guarda como trazo); al conectar se enciende y la partícula en vivo, ⏸, reanudar y PARO siguen igual; cambiar de modo con robot no mueve el gemelo; selector bloqueado mientras corre; reanudar la partícula desde el modo Programa vuelve al modo Partícula; «Empezar partícula libre de cero» crea un trazo nuevo; ⏸ mientras va al centro de la zona frena sin error.
   - Lo existente no cambió: la simulación es idéntica y se mandan los mismos comandos.
   - **Falta probarlo con el robot real.**
 
