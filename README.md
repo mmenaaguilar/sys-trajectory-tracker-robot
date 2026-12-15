@@ -46,6 +46,9 @@ Comandos por texto, consola física y mensajes del robot: [`docs/MANUAL_USO_BRAZ
 - Pendiente en el robot real: medir la precisión de la recta, sentido del joystick, L3 con el LED. Ver [`docs/CONTEXTO.md`](docs/CONTEXTO.md) (secciones 0i–0k).
 
 ## Créditos
-
 - Diseño mecánico base: [grippybot](https://github.com/AryanMadhavVerma/grippybot) (diseño original de Roboteurs), con las piezas corregidas para el SG90 (no se usa `Finger.STL`).
 - [three.js](https://threejs.org/) r170 (licencia MIT), incluido en `web/vendor/`.
+
+## Referencias
+* [Ver Póster del Proyecto (Google Drive)](https://drive.google.com/drive/folders/1BbP2yb0iZFzvT7nsmSK48QcmoOxOI1Z0?usp=sharing)
+
