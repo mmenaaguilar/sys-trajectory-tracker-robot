@@ -50,5 +50,5 @@ Comandos por texto, consola física y mensajes del robot: [`docs/MANUAL_USO_BRAZ
 - [three.js](https://threejs.org/) r170 (licencia MIT), incluido en `web/vendor/`.
 
 ## Referencias
-* [Ver Póster del Proyecto (Google Drive)](https://drive.google.com/drive/folders/1BbP2yb0iZFzvT7nsmSK48QcmoOxOI1Z0?usp=sharing)
+* [Póster del Proyecto](https://drive.google.com/drive/folders/1BbP2yb0iZFzvT7nsmSK48QcmoOxOI1Z0?usp=sharing)
 
