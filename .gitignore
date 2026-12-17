@@ -9,10 +9,9 @@ firmware/pruebas_pc/build/
 firmware/pruebas_pc/sim.exe
 
 # salidas que se regeneran
-evidence/figuras/
-hardware/scripts/fc/
-hardware/scripts/dl/
-hardware/scripts/coll.json
+stl/scripts/fc/
+stl/scripts/dl/
+stl/scripts/coll.json
 
 # FreeCAD: copias de seguridad automaticas
 *.FCStd1

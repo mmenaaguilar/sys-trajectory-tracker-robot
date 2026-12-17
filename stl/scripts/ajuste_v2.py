@@ -1,15 +1,15 @@
-"""Ajuste v2 (3 dic 2026) sobre los STL de hardware/stl/ ya corregidos.
+"""Ajuste v2 (3 dic 2026) sobre los STL de stl/v1/ ya corregidos.
 - Separación interior entre patas de la horquilla: BaseArm 36.7, MidArm 32.4, GripperArm 32.4 mm
   (se acorta el tramo recto que modify.py había insertado; nada más cambia de forma).
 - Ranura del brazo del horn entre las orejitas: 6.4 -> 6.3 mm (0.05 mm por lado).
-Coordenadas: las de los STL de hardware/stl (eje de la horquilla a lo largo de X, z = 0 en la cama).
+Coordenadas: las de los STL de stl/v1 (eje de la horquilla a lo largo de X, z = 0 en la cama).
 """
 import os, numpy as np, trimesh, manifold3d as mf
 from lib import box, tomesh
 M = mf.Manifold
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, '..', 'stl')
-DST = os.path.join(HERE, '..', 'stl_v2')
+SRC = os.path.join(HERE, '..', 'v1')
+DST = os.path.join(HERE, '..', 'v2')
 
 GAP_NEW = {'BaseArm': 36.7, 'MidArm': 32.4, 'GripperArm': 32.4}
 # zona de sección constante (tramo recto insertado), medida en estos STL

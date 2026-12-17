@@ -1,20 +1,20 @@
 # Contexto del proyecto: brazo seguidor de trayectorias (SG90)
 
-> **Para quien continúe (persona o Claude):** este documento resume todo lo hecho y decidido hasta ahora. Está en `docs/` del repositorio.
+> **Para quien continúe (persona o Claude):** este documento resume todo lo hecho y decidido hasta ahora. Está en `doc/docs/` del repositorio.
 >
-> **Repositorio reordenado (8-dic-2026) para subirlo a GitHub.** Las secciones de abajo conservan las rutas viejas; equivalencias:
+> **Repositorio reordenado (8-dic-2026) para subirlo a GitHub, y otra vez el 16-dic-2026** (todos los STL, el CAD y los scripts de las piezas en `stl/`, que reemplaza a `hardware/`; documentación y `evidence/` dentro de `doc/`, carpeta `video/`). Las secciones de abajo conservan las rutas viejas; equivalencias:
 >
 > | Ruta vieja | Ruta nueva |
 > |---|---|
-> | `CONTEXTO.md`, `GUIA_ESTACION.md`, `GUIA_CABLEADO.html`, `MANUAL_USO_BRAZO.pdf` | `docs/` |
-> | `LEEME.md` (piezas) | `docs/PIEZAS.md` |
-> | `calibracion/LEEME_calibracion.md` y sus `.png` | `docs/CALIBRACION.md` y `docs/img/` |
+> | `CONTEXTO.md`, `GUIA_ESTACION.md`, `GUIA_CABLEADO.html`, `MANUAL_USO_BRAZO.pdf` | `doc/docs/` |
+> | `LEEME.md` (piezas) | `doc/docs/PIEZAS.md` |
+> | `calibracion/LEEME_calibracion.md` y sus `.png` | `doc/docs/CALIBRACION.md` y `doc/docs/img/` |
 > | `calibracion/BrazoSG90/` | `firmware/calibracion/BrazoSG90/` |
 > | `calibracion/ParticulaLibre/`, `calibracion/PruebaSuave/` | `firmware/anteriores/` |
-> | `calibracion/Brazo_SG90.FCStd` | `hardware/cad/` |
-> | `STL_imprimir/`, `STL_imprimir_v2/` | `hardware/stl/`, `hardware/stl_v2/` |
-> | `referencia/`, `scripts/` | `hardware/referencia/`, `hardware/scripts/` |
-> | `informe_dinamica/codigo/` | `evidence/` (primero se llamó `evidencia/`) |
+> | `calibracion/Brazo_SG90.FCStd` | `stl/cad/` |
+> | `STL_imprimir/`, `STL_imprimir_v2/` | `stl/v1/`, `stl/v2/` |
+> | `referencia/`, `scripts/` | `stl/referencia/`, `stl/scripts/` |
+> | `informe_dinamica/codigo/` | `doc/evidence/` (primero se llamó `evidencia/`) |
 > | `informe_dinamica/` (informe docx/pdf y figuras) | **ya no se incluye** (ver 8b) |
 > | `js/kin.js`, `js/simulador.js`, `js/serie.js` | `web/js/nucleo/`, `web/js/robot/` |
 > | `estacion_web/` (la aplicación web) | `web/` (el comentario de `firmware/EstacionBrazo/EstacionBrazo.ino` que la nombra no se cambió, para no tocar el firmware) |
@@ -130,7 +130,7 @@ app.js         arranque: crea la escena y el robot, llama a iniciar…() de cada
 nucleo/        logica sin pantalla
   kin.js         cinematica: copia de firmware/EstacionBrazo/kin.h
   simulador.js   simula EstacionBrazo.ino cuadro a cuadro
-  dinamica.js    torques: copia de evidence/parametros_robot.py
+  dinamica.js    torques: copia de doc/evidence/parametros_robot.py
   crear.js       figuras, SVG, borde de pieza
 robot/
   serie.js       Web Serial y protocolo del Arduino
@@ -667,35 +667,35 @@ Guía paso a paso para el usuario: `calibracion/LEEME_calibracion.md`.
 
 ## 8b. Informe de dinámica (laboratorio de Robótica)
 
-> **En el repositorio de GitHub ya no se incluye el informe** (docx/pdf ni sus figuras). Queda el código del modelo, que es la base de `web/js/nucleo/dinamica.js`, en **`evidence/`**. Las figuras y `resultados.json` se regeneran con `python evidence/tablas_informe.py` (las figuras quedan en `evidence/figuras/`, que no se sube).
+> **En el repositorio de GitHub ya no se incluye el informe** (docx/pdf ni sus figuras). Desde el 16-dic-2026 tampoco los scripts que solo servían para él (`tablas_informe.py`, `ecuaciones.py`, `simulacion_ensayo.py`, `ejecutar_y_registrar.py`, `analisis_experimental.py`, `seguridad.py`, `seguidor_trayectoria.py`) ni sus resultados (`resultados.json`, `simulacion_4gdl.csv`, `ensayo_modelo_*.csv`); siguen en el historial de git. Los `ensayo_modelo_*.csv` no eran mediciones: los generaba `simulacion_ensayo.py`. El banco usaba un comando `quintica` que el firmware actual no tiene.
 
-`informe_dinamica/Informe_Dinamica_Manipuladores_4GDL.docx` es el informe de la guía «Dinámica de manipuladores de 4 o más GDL», actualizado a este robot. `informe_dinamica/codigo/` contiene el modelo dinámico y los scripts que generan todas sus tablas y figuras (`tablas_informe.py` → `resultados.json` y `../figuras/`):
-- Modelo: `parametros_robot.py`, `dinamica_4gdl.py`, `trayectorias_4gdl.py` y `propiedades_masa_cad.py` (con `mallas/`).
-- Seguridad e IK: `seguridad.py` y `seguidor_trayectoria.py`, réplicas en Python de `kin.h`.
-- Banco: `ejecutar_y_registrar.py` (pyserial) y `analisis_experimental.py`.
-- `simulacion_ensayo.py`: modelo del lazo del SG90 y de los potenciómetros. **Los números de las Tablas 5 y 6 del informe salen de ese modelo**, no de mediciones. Cuando haya registros reales del banco, hay que reemplazarlos: correr `analisis_experimental.py` sobre los CSV reales y actualizar esas tablas y las Figuras 6 y 7.
+En **`doc/evidence/`** queda solo el modelo, que es la base de `web/js/nucleo/dinamica.js` y de la compensación de gravedad de `EstacionBrazo.ino`:
+- `parametros_robot.py`: masas, centros de masa e inercias (D-H estándar, q = 0 en la postura de calibración).
+- `dinamica_4gdl.py`: modelo M(q) q'' + C(q,q') q' + G(q) = tau.
+- `propiedades_masa_cad.py` (con `mallas/`): calcula los parámetros a partir de las mallas del CAD.
+- `trayectorias_4gdl.py`: trayectoria quíntica y su dinámica inversa (torques).
 
 ## 9. Archivos del repositorio
 
 | Archivo o carpeta | Qué es |
 |---|---|
 | `README.md` | Presentación del proyecto y cómo usarlo |
-| `docs/CONTEXTO.md` | Este documento |
-| `docs/GUIA_ESTACION.md` | **Guía actual:** cableado de la consola, firmware, web, demo y qué falta probar |
-| `docs/GUIA_CABLEADO.html` | Cableado de la consola dibujado paso a paso (abrir con doble clic en el navegador) |
-| `docs/MANUAL_USO_BRAZO.pdf` | Manual de uso: comandos por texto, consola física (joystick y botones) y mensajes del robot |
-| `docs/PIEZAS.md` | Cambios a los STL, impresión y montaje |
-| `docs/CALIBRACION.md`, `docs/img/` | Guía de calibración y posturas de calibración (0° y +90° de cada junta) |
+| `doc/docs/CONTEXTO.md` | Este documento |
+| `doc/docs/GUIA_ESTACION.md` | **Guía actual:** cableado de la consola, firmware, web, demo y qué falta probar |
+| `doc/docs/GUIA_CABLEADO.html` | Cableado de la consola dibujado paso a paso (abrir con doble clic en el navegador) |
+| `doc/docs/MANUAL_USO_BRAZO.pdf` | Manual de uso: comandos por texto, consola física (joystick y botones) y mensajes del robot |
+| `doc/docs/PIEZAS.md` | Cambios a los STL, impresión y montaje |
+| `doc/docs/CALIBRACION.md`, `doc/docs/img/` | Guía de calibración y posturas de calibración (0° y +90° de cada junta) |
 | `web/` | **Aplicación web actual** (abrir con `INICIAR.bat`, que necesita Python, en Chrome o Edge). `js/` es el código (ver 0j), `modelos/` las mallas del gemelo 3D y la pieza de ejemplo, `vendor/` three.js, `programa_demo.json` el programa de la demo |
 | `firmware/EstacionBrazo/` | **Sketch actual** del Uno: consola física y protocolo para la web |
 | `firmware/calibracion/BrazoSG90/` | Sketch de calibración (`tabla`, `us0`, `us90`) |
 | `firmware/anteriores/` | `PruebaSuave` y `ParticulaLibre`: sketches anteriores. ParticulaLibre funcionó en el robot y su movimiento es la base del firmware actual. **Tienen la calibración del 4-dic (ya no vale): no subirlos al robot así** |
 | `firmware/pruebas_pc/` | Banco de pruebas sin robot: firmware compilado para la PC con un Arduino simulado, y prueba de la web contra el firmware |
-| `hardware/stl/` | Las 5 piezas corregidas (ya impresas) |
-| `hardware/stl_v2/` | BaseArm, MidArm y GripperArm con el ajuste v2 del 3-dic: los genera `hardware/scripts/ajuste_v2.py` a partir de `hardware/stl/`. No está documentado si son las impresas |
-| `hardware/cad/Brazo_SG90.FCStd` | Modelo FreeCAD con ángulos editables. De aquí salen las mallas de `web/modelos/` |
-| `hardware/referencia/` | SG90 de referencia, ensamble de verificación e imágenes |
-| `hardware/scripts/` | Python: `lib.py`, `sg90.py`, `modify.py` (corrige los STL), `ajuste_v2.py` (genera `stl_v2`), `check*.py` (ensamble y choques), `kin.py` (cadena cinemática del modelo 3D), `coll.py` (barrido de choques), `kin_mirror.py` / `ik2.py` / `ik3.py` / `test_sketch.py` (réplica y pruebas de `kin.h`), `fcprep.py` + `fcbuild.py` (generan el FreeCAD) |
-| `evidence/` | Código Python del modelo dinámico, simulaciones y ensayos (CSV, `resultados.json`, `mallas/`). Ver 8b |
+| `stl/v1/` | Las 5 piezas corregidas (ya impresas) |
+| `stl/v2/` | BaseArm, MidArm y GripperArm con el ajuste v2 del 3-dic: los genera `stl/scripts/ajuste_v2.py` a partir de `stl/v1/`. No está documentado si son las impresas |
+| `stl/cad/Brazo_SG90.FCStd` | Modelo FreeCAD con ángulos editables. De aquí salen las mallas de `web/modelos/` |
+| `stl/referencia/` | STL del SG90 de referencia y del ensamble de verificación, e imágenes del ensamble |
+| `stl/scripts/` | Python: `lib.py`, `sg90.py`, `modify.py` (corrige los STL), `ajuste_v2.py` (genera `stl/v2/`), `check*.py` (ensamble y choques), `kin.py` (cadena cinemática del modelo 3D), `coll.py` (barrido de choques), `kin_mirror.py` / `ik2.py` / `ik3.py` / `test_sketch.py` (réplica y pruebas de `kin.h`), `fcprep.py` + `fcbuild.py` (generan el FreeCAD) |
+| `doc/evidence/` | Código Python del modelo dinámico (`parametros_robot.py`, `dinamica_4gdl.py`, `propiedades_masa_cad.py` con `mallas/`, `trayectorias_4gdl.py`). Ver 8b |
 
 **Para correr los scripts** se necesita Python con `trimesh`, `manifold3d`, `numpy` y `matplotlib`. Hay que descargar el repo grippybot y dejar sus STL originales en `dl/g/assembly/stl/`, relativo a la carpeta donde se ejecutan; ahí los busca `lib.py`. `fcbuild.py` se ejecuta con FreeCAD 1.x (`freecadcmd`) después de `fcprep.py`.

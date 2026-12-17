@@ -8,13 +8,13 @@ Base: STL de https://github.com/AryanMadhavVerma/grippybot/tree/main/assembly (d
 
 | Carpeta | Contenido |
 |---|---|
-| `hardware/stl/` | Las 5 piezas corregidas, ya orientadas y apoyadas en la cama (z = 0) |
-| `hardware/stl_v2/` | BaseArm, MidArm y GripperArm con el ajuste v2 del 3-dic (los genera `hardware/scripts/ajuste_v2.py` a partir de `hardware/stl/`) |
-| `hardware/cad/Brazo_SG90.FCStd` | Modelo de FreeCAD del brazo ensamblado |
-| `hardware/referencia/SG90_con_horn_referencia.stl` | Modelo del SG90 con su horn de un brazo, hecho con las medidas de la hoja técnica |
-| `hardware/referencia/ensamble_brazo_verificacion.stl` | Brazo ensamblado virtualmente: piezas + servos + horns (solo para revisar, no se imprime) |
-| `hardware/referencia/*.png` | Vistas del ensamble |
-| `hardware/scripts/` | Scripts en Python (manifold3d + trimesh) que generan y verifican todo. Parten de los STL originales de grippybot, que no vienen en el repositorio: `lib.py` los busca en `dl/g/assembly/stl/` |
+| `stl/v1/` | Las 5 piezas corregidas, ya orientadas y apoyadas en la cama (z = 0) |
+| `stl/v2/` | BaseArm, MidArm y GripperArm con el ajuste v2 del 3-dic (los genera `stl/scripts/ajuste_v2.py` a partir de `stl/v1/`) |
+| `stl/cad/Brazo_SG90.FCStd` | Modelo de FreeCAD del brazo ensamblado |
+| `stl/referencia/SG90_con_horn_referencia.stl` | Modelo del SG90 con su horn de un brazo, hecho con las medidas de la hoja técnica |
+| `stl/referencia/ensamble_brazo_verificacion.stl` | Brazo ensamblado virtualmente: piezas + servos + horns (solo para revisar, no se imprime) |
+| `stl/referencia/*.png` | Vistas del ensamble |
+| `stl/scripts/` | Scripts en Python (manifold3d + trimesh) que generan y verifican todo. Parten de los STL originales de grippybot, que no vienen en el repositorio: `lib.py` los busca en `dl/g/assembly/stl/` |
 
 ## Medidas usadas del SG90
 
