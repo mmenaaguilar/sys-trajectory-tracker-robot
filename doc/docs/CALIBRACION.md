@@ -166,7 +166,7 @@ Hay dos comandos de movimiento, y conviene usarlos juntos:
 | Regla de seguridad vs. modelo | No acepta posturas con choque |
 | FreeCAD | Las posturas probadas coinciden con el Arduino |
 
-| **No** comprobado | Motivo |
+| Comprobado después | |
 |---|---|
-| Que el sketch compile | No tenía compilador en esta PC. Revisé el código a mano; compílalo en el Arduino IDE y, si marca algún error, pásamelo |
-| Prueba en el robot real | Las medidas son las del modelo. El sentido de giro de cada servo no importa: lo resuelve la calibración |
+| Que el sketch compile y suba al Uno | Sí: con él se calibró el robot (última calibración, 8-dic-2026) |
+| Prueba en el robot real | Sí: el brazo quedó calibrado y funcionando. El proyecto está finalizado (ver `CONTEXTO.md`, sección 0n) |

@@ -19,12 +19,39 @@
 > | `js/kin.js`, `js/simulador.js`, `js/serie.js` | `web/js/nucleo/`, `web/js/robot/` |
 > | `estacion_web/` (la aplicación web) | `web/` (el comentario de `firmware/EstacionBrazo/EstacionBrazo.ino` que la nombra no se cambió, para no tocar el firmware) |
 >
-> **Por dónde empezar (estado al 8-dic-2026, noche):**
+> **Estado: proyecto finalizado (20-dic-2026).** Empieza por **0n**: qué quedó funcionando, qué se probó en el robot y las limitaciones conocidas.
+>
+> **Para profundizar:**
 > 0. Si vas a tocar la **estación web**, lee **0k** (partícula libre en vivo, en Crear) y **0j**: interfaz nueva (4 pestañas, botón ▶/⏸, reanudar) y la estructura del código (`config.js`, `nucleo/`, `robot/`, `ui/`). Las rutas `js/kin.js`, `js/simulador.js`, `js/serie.js` que aparecen en las secciones de abajo ahora están en `js/nucleo/` y `js/robot/`.
-> 1. Lee **0i**: el resumen del día, cómo está todo ahora y qué falta.
+> 1. Lee **0i**: el resumen del 8-dic (sus pendientes ya están cerrados, ver 0n).
 > 2. Los detalles de cada arreglo, del más nuevo al más viejo, están en **0h** (vibración, memoria, ajuste en la web, pausa), **0g** (compensación del peso), **0f** (elección de phi) y **0e** (recalibración).
 > 3. Para entender cómo se reparten el trabajo la web y el Arduino, lee **0d**. La estación de programación está en **0c** y en **`GUIA_ESTACION.md`**. El cableado está en **`GUIA_CABLEADO.html`** y los comandos en **`MANUAL_USO_BRAZO.pdf`** (no incluye `comp` ni `vib`, que están aquí).
 > 4. Las secciones 0b, 0 y 1–9 son la historia del proyecto: diseño de las piezas, cinemática, calibración e informe de dinámica.
+
+## 0n. Cierre del proyecto (20-dic-2026)
+
+**El proyecto está finalizado.** Esta sección manda sobre cualquier «falta probar» o «pendiente» de las secciones de abajo, que se conservan como historia.
+
+**Probado en el robot real** (confirmado por el usuario el 20-dic-2026):
+- **Joystick:** funciona, con `SIGNO_JX = 1` y `SIGNO_JY = 1` (sin cambios en el firmware), incluido el modo Joystick de la web.
+- **Estación web:** conexión por USB, ejecutar, frenar y reanudar.
+- **Partícula libre** en vivo.
+- **Recta** con `vib 1.5`.
+- **L3** con el LED (89,1 mm, el valor del firmware).
+- **Alimentación** de los servos.
+
+No se registraron cifras de estas pruebas: si se necesita un valor de precisión de la recta, hay que medirlo y anotarlo aquí.
+
+**Versión final:** firmware `firmware/EstacionBrazo/` y web `web/` (se abre con `INICIAR.bat`).
+
+**Limitaciones conocidas** (no son tareas pendientes):
+- Los SG90 no informan su posición: los ángulos que muestra la web son los que el firmware mandó, no una medición.
+- Con SG90 es esperable un error de ±1–3 mm en la punta, por el juego de los engranajes.
+- La flash del Uno está llena (32098 de 32256 bytes): para agregar algo al firmware hay que quitar otra cosa, por ejemplo `comp`.
+- Si se desconecta el USB en medio de un movimiento, la web puede quedar «ocupada» hasta recargar la página.
+- `MANUAL_USO_BRAZO.pdf` no incluye `vib` ni `comp` (están en 0g y 0h).
+
+**Ideas de mejora, opcionales:** sensores de posición en las articulaciones, un MG90S en el codo o un contrapeso en el antebrazo.
 
 ## 0m. Diseño del panel derecho: tarjetas plegables y ayudas (i) (10-dic-2026)
 
@@ -45,7 +72,7 @@ Tercer modo de la barra: **[Programa] [Partícula] [Joystick]**. Módulo indepen
 - **Vista 3D:** como en Partícula, no se ven los trazos del programa ni el cursor; lo grabado se dibuja en celeste. «▶ Simular» se oculta (sin robot no hay joystick). La pestaña Crear se llama «Joystick» y la pestaña Programa se oculta.
 - **Último recorrido y guardados:** al pie del panel, fijo, el estado y «Guardar en Programa» (trazo *«Recorrido joystick hh:mm»*, `origen: "joystick"`); arriba, la lista «Recorridos guardados» con ✕ (también borra de Programa; Ctrl+Z lo recupera). Al ejecutarlo en Programa la punta pasa por los mismos puntos, a la velocidad de Configuración y con el LED encendido (no repite las pausas que se hicieron con el joystick). La posición sale de los ángulos que informa el Arduino: es lo que el robot cree que hace (el juego de engranajes no aparece).
 - **Enganches genéricos nuevos (sin tocar la lógica de los otros modos):** `soloEscucha` y `alConectar()` en `registrarModo` (`ui/modos.js`, `ui/conexion.js`); `E.oyentes.angulos` / `E.oyentes.evento` para que un módulo escuche al robot. La lista de guardados y el modal de ayuda pasaron a `ui/recorridos.js`, que usan Partícula y Joystick.
-- **Verificado** con un Arduino falso que simula la consola: al conectar en el modo manda `info, vib, comp, prog` y recién después `consola 1, info`; en el modo, Registro y ajuste no mandan nada; PARO manda `x`; grabar 25 puntos → 11 al simplificar; pausa con `#REPRO`; guardar; al salir se manda el ajuste pendiente; con `joy 0` el aviso. El modo Programa (prueba completa) y la partícula con robot dan lo mismo que antes; la simulación, idéntica. **Falta probarlo con el joystick real.**
+- **Verificado** con un Arduino falso que simula la consola: al conectar en el modo manda `info, vib, comp, prog` y recién después `consola 1, info`; en el modo, Registro y ajuste no mandan nada; PARO manda `x`; grabar 25 puntos → 11 al simplificar; pausa con `#REPRO`; guardar; al salir se manda el ajuste pendiente; con `joy 0` el aviso. El modo Programa (prueba completa) y la partícula con robot dan lo mismo que antes; la simulación, idéntica. **Probado también con el joystick real: funciona (ver 0n).**
 
 ## 0k. Partícula libre en la web, en vivo (8-dic-2026, noche)
 
@@ -99,7 +126,7 @@ Tercer modo de la barra: **[Programa] [Partícula] [Joystick]**. Módulo indepen
   - Grabación y reanudar (Arduino de mentira): el trazo recortado termina a menos de 0,25 mm de donde quedó la punta; reanudar sigue en el mismo trazo sin `ir`, o con `ir` si el brazo se movió; ▶ repite el trazo con exactamente los mismos puntos; Deshacer borra la grabación; Home descarta lo frenado.
   - Modos (Arduino de mentira): selector y Crear cambian con el modo; sin robot la barra de arriba queda apagada en los dos modos y «▶ Simular» simula la partícula en vivo (sin adelantar, recorrido nuevo en cada inicio, duración como con el robot, se guarda como trazo); al conectar se enciende y la partícula en vivo, ⏸, reanudar y PARO siguen igual; cambiar de modo con robot no mueve el gemelo; selector bloqueado mientras corre; reanudar la partícula desde el modo Programa vuelve al modo Partícula; «Empezar partícula libre de cero» crea un trazo nuevo; ⏸ mientras va al centro de la zona frena sin error.
   - Lo existente no cambió: la simulación es idéntica y se mandan los mismos comandos.
-  - **Falta probarlo con el robot real.**
+  - **Probado también en el robot real (ver 0n).**
 
 ## 0j. Estación web: interfaz nueva y arquitectura del código (8-dic-2026, noche)
 
@@ -155,7 +182,7 @@ ui/            pantalla (antes todo estaba en app.js, ~870 lineas)
 - Simulación (Node, antes y después): el programa de la demo y 3 rectas a 30 y 15 mm/s dan **idénticos** cuadros, duración, problemas y sumas de ángulos y torques.
 - Web con un Arduino de mentira en el navegador (mismo protocolo), antes y después: conectar, ejecutar, frenar, reanudar, PARO, Home, `home` en el Registro, pausa en cada punto, vib/comp, consola física, Registro, velocidad y desconectar. Se mandaron los mismos comandos; solo cambian las cantidades que dependen del momento exacto del frenado.
 - Sin robot: figuras, borde de pieza, dibujo a mano, deshacer, Supr, cursor, nuevo trazo, simular y Espacio, zona alcanzable, L3 y gráficas. Mismos resultados que la versión anterior.
-- **Falta probar con el robot real** (los comandos no cambiaron).
+- **Probado también en el robot real (ver 0n).**
 
 ## 0i. Resumen del 8 de diciembre de 2026 y estado actual
 
@@ -187,7 +214,7 @@ ui/            pantalla (antes todo estaba en app.js, ~870 lineas)
 
 **Último video** (recta con `vib 1.5`, cámara en la mano y de costado): ya no se ven los tirones grandes, y la punta avanza continua entre cuadros (~0.17 s). La pinza cambia de inclinación gradualmente. **Que la línea sea recta no se pudo medir** con ese video, porque la cámara se movía y no había referencia.
 
-**Pendiente:**
+**Pendiente en ese momento (cerrado, ver 0n):**
 1. **Medir la recta** con la cámara apoyada (fija), de frente al plano de la línea, con una regla u hoja con una línea detrás, o con light painting del LED. Con SG90 es esperable un error de ±1–3 mm (juego de 0.5–1° a ~15 cm). Si se desvía 5 mm o más, revisar la calibración o probar `comp 5–20` junto con `vib 1.5`.
 2. **Alimentación:** el cargador Xiaomi de 5 V / 2 A está unido con un cable USB pelado y cinta. Hay que pasarlo firme y soldado a la bornera verde del PCA, o usar una fuente de 5 V / 3 A o más.
 3. Opcionales, si el codo sigue justo de fuerza:
@@ -243,7 +270,7 @@ ui/            pantalla (antes todo estaba en app.js, ~870 lineas)
 **Causa probable.**
 - El SG90 es un control proporcional: para sostener el peso necesita un error, y cede hacia donde tira el peso.
 - Se suman la zona muerta y el juego de los engranajes.
-- La alimentación es débil: cargador Xiaomi de 5 V y 2 A, unido con un cable USB pelado y cinta. **Sigue pendiente arreglarla** (cables directos a la bornera verde y soldados, o una fuente de 5 V y 3 A o más).
+- La alimentación es débil: cargador Xiaomi de 5 V y 2 A, unido con un cable USB pelado y cinta. **En ese momento faltaba arreglarla; cerrado, ver 0n** (cables directos a la bornera verde y soldados, o una fuente de 5 V y 3 A o más).
 
 **Cambio en `EstacionBrazo.ino`, en `aplicar()`.**
 - Con el modelo del informe de dinámica (`parametros_robot.py`) se calcula el torque de gravedad de cada articulación, en g·mm:
@@ -259,7 +286,7 @@ ui/            pantalla (antes todo estaba en app.js, ~870 lineas)
 
 **Compilado** con la librería real: 29780 B de flash (92 %) y 542 B de RAM libres.
 
-**Ajuste pendiente en el robot.** Hay que probar `comp 0`, `10`, `20` y `30` con los escalones del codo y con la recta desde la web, y quedarse con el valor que menos se trabe. Si el signo resultara al revés (cede más), avisar: habría que invertir la corrección por articulación.
+**Ajuste pendiente en ese momento (cerrado: quedó `comp 0`, ver 0h).** Había que probar `comp 0`, `10`, `20` y `30` con los escalones del codo y con la recta desde la web, y quedarse con el valor que menos se trabe. Si el signo resultara al revés (cede más), avisar: habría que invertir la corrección por articulación.
 
 ## 0f. Recta que «retrocede y vuelve»: nueva elección de phi en `tray` (8-dic-2026)
 
@@ -389,7 +416,7 @@ Partes nuevas:
   - Validación de alcance y seguridad, gráficas de ángulos y torque (modelo del informe de dinámica).
   - Creación de trazos: figuras, dibujo a mano, SVG y borde de una pieza STL.
   - Envío al robot por Web Serial.
-- **Usuario sin robot por ahora.** Todo se probó con el firmware compilado para la PC (Arduino simulado), incluida una prueba de extremo a extremo de la web contra el firmware. Falta probar en el robot: sentido del joystick, cableado, L3 con el LED y tiempos reales del Uno.
+- **Usuario sin robot por ahora.** Todo se probó con el firmware compilado para la PC (Arduino simulado), incluida una prueba de extremo a extremo de la web contra el firmware. En ese momento faltaba probar en el robot el sentido del joystick, el cableado, L3 con el LED y los tiempos reales del Uno (cerrado, ver 0n).
 
 ## 0b. Actualización del 4 de diciembre de 2026
 
@@ -418,6 +445,8 @@ Con estos valores, ±80° caben en 500–2500 µs en las 4 juntas; el hombro lle
 - **No se probó en el robot** ni se midió cuánto tarda `kin::todas` en el Uno; se estimó en ~8–10 ms.
 
 ## 0. Estado al 1 de diciembre de 2026 (traspaso a un compañero)
+
+> **Sección histórica.** El proyecto está finalizado y lo que aquí figura como pendiente quedó cerrado: ver **0n**.
 
 **Hecho:**
 - Piezas corregidas **impresas**.
@@ -635,7 +664,7 @@ Guía paso a paso para el usuario: `calibracion/LEEME_calibracion.md`.
 | Círculos, hélice y cuadrado vertical | Alcanzables. En algunos hay cambios de postura forzados de hasta ~30° (la rama llega a un límite); se hacen suaves y se verificó que son seguros |
 | FreeCAD (`calibracion/Brazo_SG90.FCStd`) | La hoja `Angulos` mueve el modelo y calcula X, Y, Z de la punta, igual que `fk` |
 
-**NO comprobado:**
+**NO comprobado en ese momento (cerrado, ver 0n):**
 - **Que el sketch compile.** No había compilador en la PC; está revisado a mano.
 - **Que funcione en el robot real.**
 
@@ -648,7 +677,9 @@ Guía paso a paso para el usuario: `calibracion/LEEME_calibracion.md`.
 | Separar `ir` (juntas) de `linea` (cartesiano) | Evita saltos desde la singularidad |
 | Orientación de la punta libre (`phi` automático) | La punta va en el aire |
 
-## 8. Qué falta (siguiente paso)
+## 8. Qué faltaba (plan inicial, cerrado)
+
+> **Sección histórica.** El proyecto está finalizado y lo que aquí figura como pendiente quedó cerrado: ver **0n**.
 
 1. **El usuario calibra y entrega:**
    - La salida de `tabla`: `us0` y `us90` de las 4 juntas.
@@ -681,7 +712,7 @@ En **`doc/evidence/`** queda solo el modelo, que es la base de `web/js/nucleo/di
 |---|---|
 | `README.md` | Presentación del proyecto y cómo usarlo |
 | `doc/docs/CONTEXTO.md` | Este documento |
-| `doc/docs/GUIA_ESTACION.md` | **Guía actual:** cableado de la consola, firmware, web, demo y qué falta probar |
+| `doc/docs/GUIA_ESTACION.md` | **Guía actual:** cableado de la consola, firmware, web, demo y qué se verificó |
 | `doc/docs/GUIA_CABLEADO.html` | Cableado de la consola dibujado paso a paso (abrir con doble clic en el navegador) |
 | `doc/docs/MANUAL_USO_BRAZO.pdf` | Manual de uso: comandos por texto, consola física (joystick y botones) y mensajes del robot |
 | `doc/docs/PIEZAS.md` | Cambios a los STL, impresión y montaje |

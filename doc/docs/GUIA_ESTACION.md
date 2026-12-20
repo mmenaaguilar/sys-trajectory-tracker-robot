@@ -117,9 +117,9 @@ Abrir el Monitor Serie del IDE: **115200 baudios, «Nueva línea»**.
 - **Tiempos:** el corazón tarda ~19 s. Disparar justo antes de «Ejecutar». Sale bien legible porque el LED se apaga solo en los traslados entre trazos.
 - **Probar antes del día.** Si la foto sale lavada, bajar ISO o tapar parte del LED con cinta.
 
-## 7. Qué se verificó y qué falta probar en el robot
+## 7. Qué se verificó
 
-Todo lo de abajo se probó **sin el robot**: el firmware real compilado para la PC, con un Arduino simulado que reproduce el reloj, el buffer serie de 63 bytes y el tiempo de cálculo estimado del Uno.
+**El proyecto está finalizado.** Primero se probó todo **sin el robot**: el firmware real compilado para la PC, con un Arduino simulado que reproduce el reloj, el buffer serie de 63 bytes y el tiempo de cálculo estimado del Uno.
 
 | Verificado en simulación | Resultado |
 |---|---|
@@ -133,11 +133,11 @@ Todo lo de abajo se probó **sin el robot**: el firmware real compilado para la 
 | Simulador de la web | Coincide con el firmware: máximo 0.32° de diferencia |
 | Dinámica de la web | Coincide con el modelo de Python del informe |
 
-**Falta comprobar en el robot real:**
-- El **sentido del joystick** (`SIGNO_JX`, `SIGNO_JY`).
+**Comprobado después en el robot real** (confirmado el 20-dic-2026):
+- El **joystick** y su sentido (`SIGNO_JX` y `SIGNO_JY` quedan en `1`).
 - El cableado de botones y LED.
 - **L3** con el LED montado.
-- Que el Uno real calcule a tiempo. Se simuló con costos estimados; si se atrasa, la punta va más lenta pero no se desvía. En ese caso, bajar `vel`.
+- Los movimientos con el Uno real. Si alguna vez la punta va más lenta de lo pedido, bajar `vel`.
 - La conexión Web Serial con el Uno real (reinicio al conectar y `#LISTO`).
 
 ## 8. Problemas comunes
