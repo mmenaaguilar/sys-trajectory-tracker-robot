@@ -66,6 +66,3 @@ Comandos por texto, consola física y mensajes del robot: [`doc/docs/MANUAL_USO_
 - Diseño mecánico base: [grippybot](https://github.com/AryanMadhavVerma/grippybot) (diseño original de Roboteurs), con las piezas corregidas para el SG90 (no se usa `Finger.STL`).
 - [three.js](https://threejs.org/) r170 (licencia MIT), incluido en `web/vendor/`.
 
-## Referencias del proyecto
-* [Póster del Proyecto](https://drive.google.com/drive/folders/1BbP2yb0iZFzvT7nsmSK48QcmoOxOI1Z0?usp=sharing)
-
